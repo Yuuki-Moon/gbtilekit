@@ -1,43 +1,34 @@
 """NiceGUI application entry point."""
 
-import logging
-import os
+from nicegui import app, ui
 
-from nicegui import ui
+from logic import Stopwatch, do_something
 
-logger = logging.getLogger(__name__)
-
-
-def config(name: str, default: str) -> str:
-    return os.getenv(name, default)
+# Icon location: path is relative to the working directory (project root),
+# e.g. 'assets/icon.ico' = <project>/assets/icon.ico.
+# Format: a single .ico works for the web favicon, the native window icon on
+# Linux (Qt backend), and is required for the native window icon on Windows.
+TITLE = 'Hello World'
+ICON = 'assets/icon.ico'
 
 
 @ui.page('/')
 def index() -> None:
-    title = config('NICEGUI_TITLE', 'My NiceGUI App')
-    ui.page_title(title)
-    with ui.header().classes('items-center justify-between'):
-        ui.label(title).classes('text-xl font-bold')
-    with ui.column().classes('p-4'):
-        ui.label('Hello, NiceGUI!')
-        count = 0
-        label = ui.label(f'Count: {count}')
+    ui.label('Hello World')
+    ui.button('Do Something', on_click=do_something)
 
-        def increment() -> None:
-            nonlocal count
-            count += 1
-            label.set_text(f'Count: {count}')
-
-        ui.button('Increment', on_click=increment).props('unelevated color=primary')
+    stopwatch = Stopwatch()
+    ui.label().bind_text_from(stopwatch, 'seconds', backward=lambda s: f'Seconds on page: {s}')
+    ui.timer(1.0, stopwatch.tick)
 
 
 if __name__ in {'__main__', '__mp_main__'}:
-    logging.basicConfig(level=logging.INFO)
+    app.native.start_args['icon'] = ICON    # native window icon (title bar/taskbar)
     ui.run(
-        host=config('NICEGUI_HOST', '0.0.0.0'),
-        port=int(config('NICEGUI_PORT', '8080')),
-        title=config('NICEGUI_TITLE', 'My NiceGUI App'),
-        storage_secret=config('NICEGUI_STORAGE_SECRET', ''),
-        reload=True,
-        show=False,
+        host='127.0.0.1',   # local only — not reachable from the LAN
+        port=8080,
+        title=TITLE,  # used as the browser tab title and window title
+        favicon=ICON,                        # browser-tab favicon
+        native=True,          # open a standalone desktop window (pywebview)
+        reload=True,          # auto-restart the server on file changes (dev only)
     )
