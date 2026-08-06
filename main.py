@@ -2,7 +2,7 @@
 
 from nicegui import app, ui
 
-from components import main_tab, second_tab
+from components import main_tab, tile_tab
 
 # Icon location: path is relative to the working directory (project root),
 # e.g. 'assets/icon.ico' = <project>/assets/icon.ico.
@@ -16,12 +16,12 @@ ICON = 'assets/icon.ico'
 def index() -> None:
     with ui.tabs() as tabs:
         tab_main = ui.tab('Main')
-        tab_second = ui.tab('Second')
+        tab_tile = ui.tab('Tile')
     with ui.tab_panels(tabs, value=tab_main):
         with ui.tab_panel(tab_main):
             main_tab.render()
-        with ui.tab_panel(tab_second):
-            second_tab.render()
+        with ui.tab_panel(tab_tile):
+            tile_tab.render()
 
 
 if __name__ in {'__main__', '__mp_main__'}:
