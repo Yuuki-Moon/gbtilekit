@@ -28,7 +28,8 @@ class AppPrefs:
         self._project_file: Path = self._system_file()
 
     def set_project_file(self, project_file: Path) -> None:
-        self._project_file = project_file
+        """Set the local prefs file to live next to the given project file."""
+        self._project_file = project_file.parent / 'prefs.json'
 
     def _system_file(self) -> Path:
         if sys.platform == 'win32':

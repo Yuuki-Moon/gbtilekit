@@ -77,6 +77,25 @@ async def test_remember_last_project_restores_on_startup(user: User, tmp_path: P
     await user.should_see('bg')
 
 
+async def test_restore_project_wires_local_prefs_location(user: User, tmp_path: Path) -> None:
+    project = Project(name='Local Prefs Test')
+    tileset = Tileset(name='bg', png_dir=str(tmp_path / 'graphics' / 'bg'))
+    project.tilesets.append(tileset)
+    project_file = project.save(tmp_path / 'project.gbdk-designer.json')
+    prefs.remember_last_project = True
+    prefs.last_project_path = str(project_file)
+    prefs.save()
+    await user.open('/')
+    await user.should_see('Local Prefs Test')
+    user.find(marker='settings-tab').click()
+    user.find(marker='local-location-switch').click()
+    expected_prefs = project_file.parent / 'prefs.json'
+    assert prefs.path == expected_prefs
+    assert expected_prefs.exists()
+    loaded = Project.load(project_file)
+    assert loaded.name == 'Local Prefs Test'
+
+
 async def test_new_project_wizard_updates_header(user: User, tmp_path: Path) -> None:
     project_location = tmp_path / 'projects'
     project_location.mkdir(parents=True, exist_ok=True)

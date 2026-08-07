@@ -65,6 +65,7 @@ def _restore_last_project() -> None:
         return
     if project.tilesets:
         app_state.make_ready(project, project.tilesets[0])
+        prefs.set_project_file(Path(prefs.last_project_path))
 
 
 @ui.page('/')
