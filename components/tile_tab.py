@@ -35,7 +35,7 @@ def render() -> Callable[[], None]:
         tiles[row][col].set_background_color(color_hex(new))
 
     def save_current() -> None:
-        if not app_state.tiles_folder or selected_path is None:
+        if not app_state.tiles_dir or selected_path is None:
             return
         write_single_tile_png(board, selected_path)
         image = thumbnail_images.get(selected_path)
@@ -74,10 +74,10 @@ def render() -> Callable[[], None]:
         save_current()
 
     def new_tile() -> None:
-        if not app_state.tiles_folder:
+        if not app_state.tiles_dir:
             ui.notify('Choose a tiles folder in the Project tab first', type='warning')
             return
-        path = export_blank_single_tile(app_state.tiles_folder)
+        path = export_blank_single_tile(app_state.tiles_dir)
         ui.notify(f'Created blank single tile {path.name} to {path.parent}')
         refresh(force=True)
 
@@ -101,7 +101,7 @@ def render() -> Callable[[], None]:
 
     def refresh(force: bool = False) -> None:
         nonlocal last_snapshot, selected_path
-        folder = Path(app_state.tiles_folder) if app_state.tiles_folder else None
+        folder = Path(app_state.tiles_dir) if app_state.tiles_dir else None
         files = ensure_tiles(folder) if folder else []
         snapshot = (folder, files)
         if not force and snapshot == last_snapshot:

@@ -1,13 +1,30 @@
 import json
+from pathlib import Path
 
+import pytest
 from nicegui import events, ui
 from nicegui.elements.grid import Grid
 from nicegui.testing import User
 
 from logic.png_codec import load_tile_png
 from logic.prefs import prefs
+from logic.project import Project, Tileset
 from logic.state import app_state
 from logic.tile_files import export_blank_single_tile
+
+
+@pytest.fixture(autouse=True)
+def reset_app_state() -> None:
+    app_state.ready_to_operate = False
+    app_state.project = None
+    app_state.current_tileset = None
+
+
+def _set_test_project(tmp_path: Path) -> None:
+    project = Project(name='Test')
+    tileset = Tileset(name='tiles', png_dir=str(tmp_path))
+    project.tilesets.append(tileset)
+    app_state.make_ready(project, tileset)
 
 
 def release_mouse(user: User) -> None:
@@ -30,13 +47,6 @@ async def test_project_tab_shows_tiles_folder_picker(user: User) -> None:
     await user.should_see(marker='tiles-folder-browse')
 
 
-async def test_tiles_folder_input_updates_state(user: User) -> None:
-    app_state.tiles_folder = ''
-    await user.open('/')
-    user.find(marker='tiles-folder-input').type('/tmp/tiles')
-    assert app_state.tiles_folder == '/tmp/tiles'
-
-
 async def test_tile_tab(user: User) -> None:
     await user.open('/')
     user.find('Tile').click()
@@ -51,26 +61,24 @@ async def test_tile_paint_events(user: User) -> None:
     user.find(kind=ui.button).trigger('mouseenter', {'buttons': 1})
 
 
-
-
-async def test_tile_gallery_shows_folder_images(user: User, tmp_path) -> None:
-    app_state.tiles_folder = str(tmp_path)
+async def test_tile_gallery_shows_folder_images(user: User, tmp_path: Path) -> None:
+    _set_test_project(tmp_path)
     export_blank_single_tile(tmp_path)
     await user.open('/')
     user.find('Tile').click()
     await user.should_see(marker='tile-thumbnail')
 
 
-async def test_tile_gallery_auto_creates_blank_tile(user: User, tmp_path) -> None:
-    app_state.tiles_folder = str(tmp_path)
+async def test_tile_gallery_auto_creates_blank_tile(user: User, tmp_path: Path) -> None:
+    _set_test_project(tmp_path)
     await user.open('/')
     user.find('Tile').click()
     await user.should_see(marker='tile-thumbnail')
     assert (tmp_path / 'tile_1.png').exists()
 
 
-async def test_clicking_thumbnail_highlights_selected_tile(user: User, tmp_path) -> None:
-    app_state.tiles_folder = str(tmp_path)
+async def test_clicking_thumbnail_highlights_selected_tile(user: User, tmp_path: Path) -> None:
+    _set_test_project(tmp_path)
     export_blank_single_tile(tmp_path)
     export_blank_single_tile(tmp_path)
     await user.open('/')
@@ -80,8 +88,8 @@ async def test_clicking_thumbnail_highlights_selected_tile(user: User, tmp_path)
     await user.should_see(marker='selected-tile')
 
 
-async def test_first_tile_selected_by_default(user: User, tmp_path) -> None:
-    app_state.tiles_folder = str(tmp_path)
+async def test_first_tile_selected_by_default(user: User, tmp_path: Path) -> None:
+    _set_test_project(tmp_path)
     export_blank_single_tile(tmp_path)
     export_blank_single_tile(tmp_path)
     await user.open('/')
@@ -90,8 +98,8 @@ async def test_first_tile_selected_by_default(user: User, tmp_path) -> None:
     await user.should_see(marker='selected-tile')
 
 
-async def test_thumbnails_have_cache_busting_prop(user: User, tmp_path) -> None:
-    app_state.tiles_folder = str(tmp_path)
+async def test_thumbnails_have_cache_busting_prop(user: User, tmp_path: Path) -> None:
+    _set_test_project(tmp_path)
     export_blank_single_tile(tmp_path)
     export_blank_single_tile(tmp_path)
     await user.open('/')
@@ -102,8 +110,8 @@ async def test_thumbnails_have_cache_busting_prop(user: User, tmp_path) -> None:
     assert all(element._props.get('t') is not None for element in images)
 
 
-async def test_paint_saves_to_selected_file(user: User, tmp_path) -> None:
-    app_state.tiles_folder = str(tmp_path)
+async def test_paint_saves_to_selected_file(user: User, tmp_path: Path) -> None:
+    _set_test_project(tmp_path)
     export_blank_single_tile(tmp_path)
     await user.open('/')
     user.find('Tile').click()
@@ -116,8 +124,8 @@ async def test_paint_saves_to_selected_file(user: User, tmp_path) -> None:
     assert not (tmp_path / 'tile_2.png').exists()
 
 
-async def test_drag_saves_once_on_release(user: User, tmp_path) -> None:
-    app_state.tiles_folder = str(tmp_path)
+async def test_drag_saves_once_on_release(user: User, tmp_path: Path) -> None:
+    _set_test_project(tmp_path)
     export_blank_single_tile(tmp_path)
     await user.open('/')
     user.find('Tile').click()
@@ -132,8 +140,8 @@ async def test_drag_saves_once_on_release(user: User, tmp_path) -> None:
     assert grid[0][1] == 2
 
 
-async def test_clear_saves_cleared_board(user: User, tmp_path) -> None:
-    app_state.tiles_folder = str(tmp_path)
+async def test_clear_saves_cleared_board(user: User, tmp_path: Path) -> None:
+    _set_test_project(tmp_path)
     export_blank_single_tile(tmp_path)
     await user.open('/')
     user.find('Tile').click()
@@ -144,8 +152,6 @@ async def test_clear_saves_cleared_board(user: User, tmp_path) -> None:
     assert load_tile_png(tmp_path / 'tile_1.png')[0][0] == 1
     user.find('Clear').click()
     assert load_tile_png(tmp_path / 'tile_1.png') == [[0] * 8 for _ in range(8)]
-
-
 
 
 async def test_remember_last_project_saved_on_tab_change(user: User) -> None:
@@ -159,7 +165,7 @@ async def test_remember_last_project_saved_on_tab_change(user: User) -> None:
     assert data['remember_last_project'] is True
 
 
-async def test_settings_general_toggle_switches_location(user: User, tmp_path) -> None:
+async def test_settings_general_toggle_switches_location(user: User, tmp_path: Path) -> None:
     prefs._project_file = tmp_path / 'prefs.json'
     prefs._system_file = lambda: tmp_path / 'prefs-system.json'  # noqa: B028
     prefs._system_file().parent.mkdir(parents=True, exist_ok=True)

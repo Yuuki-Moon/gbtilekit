@@ -7,6 +7,7 @@ from nicegui import app, ui
 from components import main_tab, settings_tab, tile_tab
 from logic import on_shutdown, on_startup
 from logic.prefs import prefs
+from logic.project import Project, Tileset
 from logic.state import app_state
 
 # Icon location: path is relative to the working directory (project root),
@@ -76,8 +77,8 @@ def index() -> None:
             settings_tab.render()
         with ui.tab_panel(tab_main).classes('bg-gray-200'):
 
-            def make_ready() -> None:
-                app_state.make_ready()
+            def make_ready(project: Project, tileset: Tileset) -> None:
+                app_state.make_ready(project, tileset)
                 tab_tile.enable()
 
             main_tab.render(on_do_something=make_ready)
