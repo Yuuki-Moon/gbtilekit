@@ -1,4 +1,3 @@
-import asyncio
 import json
 
 from nicegui import events, ui
@@ -7,7 +6,6 @@ from nicegui.testing import User
 
 from logic.app import app_state
 from logic.export import export_blank_single_tile, load_tile_png
-from logic.palette import COLORS, GREY_COLORS
 from logic.settings import settings
 
 
@@ -52,26 +50,6 @@ async def test_tile_paint_events(user: User) -> None:
     user.find(kind=ui.button).trigger('mouseenter', {'buttons': 1})
 
 
-async def test_grayscale_toggle_changes_global_setting(user: User) -> None:
-    settings.use_grayscale_palette = False
-    await user.open('/')
-    user.find('Tile').click()
-    await user.should_see(kind=Grid)
-    user.find(marker='grayscale-toggle').click()
-    assert settings.use_grayscale_palette is True
-
-
-async def test_grayscale_toggle_updates_swatch_colors(user: User) -> None:
-    settings.use_grayscale_palette = False
-    await user.open('/')
-    user.find('Tile').click()
-    await user.should_see(kind=Grid)
-    swatch = user.find(marker='color-0')
-    (swatch_element,) = swatch.elements
-    assert swatch_element.background_color == COLORS[0]
-    user.find(marker='grayscale-toggle').click()
-    await asyncio.sleep(0.2)
-    assert swatch_element.background_color == GREY_COLORS[0]
 
 
 async def test_tile_gallery_shows_folder_images(user: User, tmp_path) -> None:
@@ -167,15 +145,6 @@ async def test_clear_saves_cleared_board(user: User, tmp_path) -> None:
     assert load_tile_png(tmp_path / 'tile_1.png') == [[0] * 8 for _ in range(8)]
 
 
-async def test_settings_saved_on_tab_change(user: User) -> None:
-    settings.use_grayscale_palette = False
-    await user.open('/')
-    user.find(marker='settings-tab').click()
-    user.find(marker='grayscale-switch').click()
-    user.find('Project').click()
-    with open(settings.path, encoding='utf-8') as file:
-        data = json.load(file)
-    assert data['use_grayscale_palette'] is True
 
 
 async def test_remember_last_project_saved_on_tab_change(user: User) -> None:
@@ -196,7 +165,7 @@ async def test_settings_general_toggle_switches_location(user: User, tmp_path) -
     settings.path = settings.system_file()
     settings.use_local_settings_file = False
     settings.system_file().write_text(
-        json.dumps({'use_grayscale_palette': False, 'use_local_settings_file': False}),
+        json.dumps({'use_local_settings_file': False}),
         encoding='utf-8',
     )
     await user.open('/')

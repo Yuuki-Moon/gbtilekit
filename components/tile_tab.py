@@ -7,10 +7,9 @@ from nicegui import ui
 
 from logic.app import app_state
 from logic.export import ensure_tiles, export_blank_single_tile, load_tile_png, write_single_tile_png
-from logic.palette import COLORS, GREY_COLORS
-from logic.settings import settings
 from logic.tile import Tile
 
+DMG_GREEN = ('#9bbc0f', '#6e8a08', '#306230', '#0f380f')
 SELECTED_CLASSES = 'ring-2 ring-[#0f380f]'
 FIRST_COLOR = 0
 GRID_SIZE = 8
@@ -26,17 +25,13 @@ def render() -> Callable[[], None]:
     thumbnail_images: dict[Path, ui.image] = {}
     last_snapshot: tuple[Path | None, list[Path]] = (None, [])
 
-    def active_colors() -> tuple[str, ...]:
-        return GREY_COLORS if settings.use_grayscale_palette else COLORS
-
     def color_hex(index: int) -> str:
-        return active_colors()[index]
+        return DMG_GREEN[index]
 
     def paint(row: int, col: int) -> None:
         new = selected_color_index
         board.paint(row, col, new)
         tiles[row][col].set_background_color(color_hex(new))
-        tiles[row][col].color_index = new
 
     def save_current() -> None:
         if not app_state.tiles_folder or selected_path is None:
@@ -75,7 +70,6 @@ def render() -> Callable[[], None]:
             for col in range(GRID_SIZE):
                 board.paint(row, col, FIRST_COLOR)
                 tiles[row][col].set_background_color(color_hex(FIRST_COLOR))
-                tiles[row][col].color_index = FIRST_COLOR
         save_current()
 
     def new_tile() -> None:
@@ -92,7 +86,6 @@ def render() -> Callable[[], None]:
                 index = grid[row][col]
                 board.paint(row, col, index)
                 tiles[row][col].set_background_color(color_hex(index))
-                tiles[row][col].color_index = index
 
     def load_into_editor(path: Path) -> None:
         nonlocal selected_path
@@ -143,9 +136,6 @@ def render() -> Callable[[], None]:
             except ValueError:
                 pass
 
-    def toggle_palette() -> None:
-        settings.use_grayscale_palette = not settings.use_grayscale_palette
-
     with ui.row(wrap=False).classes('w-full items-stretch'):
         with ui.column().classes('flex-1 pr-4 border-r-2 border-[#306230]'):
             with ui.row(wrap=False).classes('w-full gap-2'):
@@ -161,34 +151,23 @@ def render() -> Callable[[], None]:
                     for col in range(GRID_SIZE):
                         button = ui.button().props('flat').classes(
                             'w-9 h-9 p-0 rounded-none border border-[#0f380f]'
-                        ).mark(f'cell-{row}-{col}').bind_background_color_from(
-                            settings,
-                            'use_grayscale_palette',
-                            backward=lambda g, r=row, c=col:
-                            GREY_COLORS[board.tiles[r][c]] if g else COLORS[board.tiles[r][c]],
-                        )
-                        button.color_index = board.tiles[row][col]
+                        ).mark(f'cell-{row}-{col}')
+                        button.set_background_color(color_hex(board.tiles[row][col]))
                         button.on('mousedown', lambda e, r=row, c=col: paint_if_pressed(e, r, c))
                         button.on('mouseenter', lambda e, r=row, c=col: paint_if_dragging(e, r, c))
                         row_buttons.append(button)
                     tiles.append(row_buttons)
 
             with ui.row().classes('mt-4 w-[288px] justify-evenly'):
-                for i in range(len(COLORS)):
+                for i in range(len(DMG_GREEN)):
                     button = ui.button().props('flat').classes(
                         'border border-[#306230] w-9 h-9 p-0 rounded-none'
-                    ).mark(f'color-{i}').bind_background_color_from(
-                        settings,
-                        'use_grayscale_palette',
-                        backward=lambda g, i=i: GREY_COLORS[i] if g else COLORS[i],
-                    )
+                    ).mark(f'color-{i}')
+                    button.set_background_color(DMG_GREEN[i])
                     if i == selected_color_index:
                         button.classes(add=SELECTED_CLASSES)
                     button.on_click(lambda i=i: select(i))
                     buttons.append(button)
-                ui.button(icon='autorenew').props('flat').classes(
-                    'w-9 h-9 p-0 rounded-none border border-[#306230]'
-                ).mark('grayscale-toggle').on_click(toggle_palette)
             with ui.row().classes('mt-2 w-[288px]'):
                 ui.button('Clear').classes('flex-1 h-9').on_click(clear)
     ui.on('mouseup', finish_drag)
