@@ -1,7 +1,7 @@
-"""Tile board state."""
+"""Tile state — one 8x8 Game Boy tile pattern."""
 
 
-class TileBoard:
+class Tile:
     def __init__(self, size: int = 8) -> None:
         self.size = size
         self.tiles = [[0] * size for _ in range(size)]

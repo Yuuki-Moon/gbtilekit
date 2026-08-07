@@ -3,7 +3,6 @@ from pathlib import Path
 
 import pytest
 
-from logic.board import TileBoard
 from logic.export import (
     GRAY_EXPORT_COLORS,
     _decode_scanlines,
@@ -18,6 +17,7 @@ from logic.export import (
     write_single_tile_png,
 )
 from logic.palette import GREY_COLORS
+from logic.tile import Tile
 
 FIXTURES_DIR = Path(__file__).parent / 'fixtures'
 
@@ -56,7 +56,7 @@ def _decode_pixels(chunk: bytes, width: int, bit_depth: int) -> list[list[int]]:
 
 
 def test_export_saves_png_in_location(tmp_path) -> None:
-    board = TileBoard()
+    board = Tile()
     path = export_single_tile_png(board, tmp_path)
     assert path == tmp_path / 'tile_1.png'
     assert path.exists()
@@ -64,7 +64,7 @@ def test_export_saves_png_in_location(tmp_path) -> None:
 
 
 def test_export_creates_missing_directory(tmp_path) -> None:
-    board = TileBoard()
+    board = Tile()
     target = tmp_path / 'nested' / 'folder'
     path = export_single_tile_png(board, target)
     assert path.exists()
@@ -166,7 +166,7 @@ def test_load_external_paeth_filtered_2bpp_png() -> None:
 
 
 def test_export_is_indexed_2_bit_png(tmp_path) -> None:
-    board = TileBoard()
+    board = Tile()
     chunks = _chunks(export_single_tile_png(board, tmp_path).read_bytes())
     ihdr = chunks[b'IHDR']
     assert int.from_bytes(ihdr[0:4], 'big') == 8
@@ -179,7 +179,7 @@ def test_export_is_indexed_2_bit_png(tmp_path) -> None:
 
 
 def test_export_increments_filename(tmp_path) -> None:
-    board = TileBoard()
+    board = Tile()
     first = export_single_tile_png(board, tmp_path)
     second = export_single_tile_png(board, tmp_path)
     assert first == tmp_path / 'tile_1.png'
@@ -188,7 +188,7 @@ def test_export_increments_filename(tmp_path) -> None:
 
 def test_export_continues_after_existing_highest(tmp_path) -> None:
     (tmp_path / 'tile_5.png').write_bytes(b'x')
-    board = TileBoard()
+    board = Tile()
     path = export_single_tile_png(board, tmp_path)
     assert path == tmp_path / 'tile_6.png'
 
@@ -196,13 +196,13 @@ def test_export_continues_after_existing_highest(tmp_path) -> None:
 def test_export_ignores_unrelated_files(tmp_path) -> None:
     (tmp_path / 'tile_2.png').write_bytes(b'x')
     (tmp_path / 'notes.txt').write_text('not a tile', encoding='utf-8')
-    board = TileBoard()
+    board = Tile()
     path = export_single_tile_png(board, tmp_path)
     assert path == tmp_path / 'tile_3.png'
 
 
 def test_export_uses_grayscale_palette(tmp_path) -> None:
-    board = TileBoard()
+    board = Tile()
     chunks = _chunks(export_single_tile_png(board, tmp_path).read_bytes())
     palette = [tuple(chunks[b'PLTE'][i:i + 3]) for i in range(0, 12, 3)]
     assert palette == list(GRAY_EXPORT_COLORS)
@@ -216,7 +216,7 @@ def test_export_palette_matches_display_gray_theme() -> None:
 
 
 def test_export_maps_board_indices_to_palette(tmp_path) -> None:
-    board = TileBoard()
+    board = Tile()
     board.paint(0, 0, 1)
     board.paint(0, 1, 2)
     board.paint(0, 2, 3)
@@ -231,7 +231,7 @@ def test_export_maps_board_indices_to_palette(tmp_path) -> None:
 
 
 def test_export_every_index_used(tmp_path) -> None:
-    board = TileBoard()
+    board = Tile()
     for i in range(4):
         board.paint(i, i, i)
     chunks = _chunks(export_single_tile_png(board, tmp_path).read_bytes())
@@ -287,7 +287,7 @@ def test_ensure_tiles_creates_folder_when_missing(tmp_path) -> None:
 
 
 def test_load_tile_round_trip_pattern(tmp_path) -> None:
-    board = TileBoard()
+    board = Tile()
     board.paint(0, 0, 3)
     board.paint(1, 1, 2)
     board.paint(7, 7, 1)
@@ -321,7 +321,7 @@ def test_load_tile_raises_on_wrong_size(tmp_path) -> None:
 
 
 def test_write_single_tile_writes_to_exact_path(tmp_path) -> None:
-    board = TileBoard()
+    board = Tile()
     path = tmp_path / 'custom.png'
     written = write_single_tile_png(board, path)
     assert written == path
@@ -330,23 +330,23 @@ def test_write_single_tile_writes_to_exact_path(tmp_path) -> None:
 
 
 def test_write_single_tile_creates_parent_folder(tmp_path) -> None:
-    board = TileBoard()
+    board = Tile()
     path = tmp_path / 'nested' / 'deep' / 'custom.png'
     assert write_single_tile_png(board, path) == path
     assert path.exists()
 
 
 def test_write_single_tile_overwrites_existing(tmp_path) -> None:
-    board = TileBoard()
+    board = Tile()
     board.paint(0, 0, 3)
     board.paint(7, 7, 1)
     path = write_single_tile_png(board, tmp_path / 'tile_1.png')
-    write_single_tile_png(TileBoard(), path)
+    write_single_tile_png(Tile(), path)
     assert load_tile_png(path) == [[0] * 8 for _ in range(8)]
 
 
 def test_write_single_tile_round_trip(tmp_path) -> None:
-    board = TileBoard()
+    board = Tile()
     board.paint(0, 0, 3)
     board.paint(1, 1, 2)
     board.paint(7, 7, 1)

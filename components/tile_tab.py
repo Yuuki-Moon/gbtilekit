@@ -6,10 +6,10 @@ from pathlib import Path
 from nicegui import ui
 
 from logic.app import app_state
-from logic.board import TileBoard
 from logic.export import ensure_tiles, export_blank_single_tile, load_tile_png, write_single_tile_png
 from logic.palette import COLORS, GREY_COLORS
 from logic.settings import settings
+from logic.tile import Tile
 
 SELECTED_CLASSES = 'ring-2 ring-[#0f380f]'
 FIRST_COLOR = 0
@@ -17,7 +17,7 @@ GRID_SIZE = 8
 
 
 def render() -> Callable[[], None]:
-    board = TileBoard(GRID_SIZE)
+    board = Tile(GRID_SIZE)
     selected_color_index = 0
     selected_path: Path | None = None
     dragging = False

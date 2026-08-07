@@ -3,7 +3,7 @@
 import zlib
 from pathlib import Path
 
-from logic.board import TileBoard
+from logic.tile import Tile
 
 PNG_SIGNATURE = b'\x89PNG\r\n\x1a\n'
 FILENAME_BASE = 'tile'
@@ -82,7 +82,7 @@ def _next_path(output_dir: Path) -> Path:
     return output_dir / f'{FILENAME_BASE}_{highest + 1}{FILENAME_EXTENSION}'
 
 
-def write_single_tile_png(board: TileBoard, path: Path | str) -> Path:
+def write_single_tile_png(board: Tile, path: Path | str) -> Path:
     """Overwrite the given file with a grayscale 4-color PNG of the board.
 
     The parent folder is created if it does not exist; any existing content at
@@ -94,7 +94,7 @@ def write_single_tile_png(board: TileBoard, path: Path | str) -> Path:
     return path
 
 
-def export_single_tile_png(board: TileBoard, output_location: Path | str) -> Path:
+def export_single_tile_png(board: Tile, output_location: Path | str) -> Path:
     """Save a single tile board as a new sequential PNG in the given location.
 
     The location is a folder; the image is written inside it using a
@@ -108,7 +108,7 @@ def export_single_tile_png(board: TileBoard, output_location: Path | str) -> Pat
 
 def export_blank_single_tile(output_location: Path | str) -> Path:
     """Save a blank (all-white) 8x8 single tile PNG in the given location."""
-    return export_single_tile_png(TileBoard(), output_location)
+    return export_single_tile_png(Tile(), output_location)
 
 
 def ensure_tiles(output_location: Path | str) -> list[Path]:
