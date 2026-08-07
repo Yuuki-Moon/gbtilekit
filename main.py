@@ -134,8 +134,15 @@ def index() -> None:
         if path:
             load_project_from_path(path)
 
+    tabs_ref: dict[str, ui.tabs] = {}
+
     with ui.header().classes('items-center justify-between bg-[#306230] text-white'):
-        ui.label(TITLE).classes('text-lg font-bold')
+        with ui.row().classes('items-center gap-4'):
+            ui.button(icon='settings').props('flat round color=white') \
+                .classes('text-white') \
+                .mark('settings-tab') \
+                .on('click', lambda: tabs_ref['tabs'].set_value('settings'))
+            ui.label(TITLE).classes('text-lg font-bold')
         with ui.row().classes('items-center gap-4'):
             project_label = ui.label(
                 app_state.project.name if app_state.project else 'No project'
@@ -151,7 +158,7 @@ def index() -> None:
             ui.button('Open Project', on_click=open_project).mark('open-project-button')
 
     with ui.tabs() as tabs:
-        tab_settings = ui.tab(name='settings', label='', icon='settings').mark('settings-tab')
+        tabs_ref['tabs'] = tabs
         tab_tile = ui.tab('Tile')
         if not app_state.ready_to_operate:
             tab_tile.disable()
@@ -162,8 +169,8 @@ def index() -> None:
             tile_tab_refresh()
 
     tabs.on_value_change(lambda _: on_tab_change())
-    with ui.tab_panels(tabs, value=tab_settings):
-        with ui.tab_panel(tab_settings).classes('bg-gray-200'):
+    with ui.tab_panels(tabs, value='settings'):
+        with ui.tab_panel('settings').classes('bg-gray-200'):
             settings_tab.render()
         with ui.tab_panel(tab_tile).classes('bg-gray-200'):
             tile_tab_refresh = tile_tab.render()
