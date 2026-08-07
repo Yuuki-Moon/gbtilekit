@@ -1,5 +1,8 @@
 """App shutdown."""
 
+from logic.settings import settings
+
 
 def on_shutdown() -> None:
-    """Placeholder — app-wide shutdown tasks."""
+    """Persist user settings to disk."""
+    settings.save()

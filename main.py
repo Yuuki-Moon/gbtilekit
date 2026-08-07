@@ -3,6 +3,7 @@
 from nicegui import app, ui
 
 from components import main_tab, settings_tab, tile_tab
+from logic import on_shutdown, on_startup
 from logic.actions import do_something
 from logic.app import app_state
 from logic.settings import settings
@@ -40,8 +41,8 @@ FONT_CSS = """
 
 app.add_static_files('/fonts', 'assets/fonts')
 
-app.on_startup(settings.load)
-app.on_shutdown(settings.save)
+app.on_startup(on_startup)
+app.on_shutdown(on_shutdown)
 
 
 @ui.page('/')
@@ -53,6 +54,7 @@ def index() -> None:
     ui.add_head_html(f'<style>{FONT_CSS}</style>')
     ui.add_head_html(
         '<style>.q-tab__label { font-weight: bold !important; font-size: 18px !important; }'
+        ' .q-tab.disabled .q-tab__label, .q-tab.disabled .q-tab__icon { visibility: hidden; }'
         ' .q-btn { font-weight: bold; }</style>'
     )
     with ui.tabs() as tabs:

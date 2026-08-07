@@ -59,3 +59,22 @@ async def test_settings_saved_on_tab_change(user: User) -> None:
     with open(settings.path, encoding='utf-8') as file:
         data = json.load(file)
     assert data['use_grayscale_palette'] is True
+
+
+async def test_settings_general_toggle_switches_location(user: User, tmp_path) -> None:
+    settings.project_file = tmp_path / 'settings.json'
+    settings.system_file = lambda: tmp_path / 'settings-system.json'
+    settings.system_file().parent.mkdir(parents=True, exist_ok=True)
+    settings.path = settings.system_file()
+    settings.use_local_settings_file = False
+    settings.system_file().write_text(
+        json.dumps({'use_grayscale_palette': False, 'use_local_settings_file': False}),
+        encoding='utf-8',
+    )
+    await user.open('/')
+    user.find(marker='settings-tab').click()
+    user.find(marker='local-location-switch').click()
+    assert settings.use_local_settings_file is True
+    assert settings.path == settings.project_file
+    assert settings.project_file.exists()
+    assert not settings.system_file().exists()

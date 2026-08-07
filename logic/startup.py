@@ -1,5 +1,8 @@
 """App startup."""
 
+from logic.settings import settings
+
 
 def on_startup() -> None:
-    """Placeholder — app-wide startup tasks."""
+    """Load user settings from disk."""
+    settings.load()

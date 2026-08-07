@@ -6,11 +6,18 @@ from logic.settings import settings
 
 
 def render() -> None:
-    ui.label('Visual').classes('text-xl font-bold')
-    with ui.column().classes('mt-4 gap-2'):
-        ui.label('Tile').classes('text-lg font-bold')
-        with ui.column().classes('gap-2'):
-            with ui.row().classes('gap-2 items-center'):
-                ui.label('Grayscale pixel grid')
-                switch = ui.switch(value=settings.use_grayscale_palette).mark('grayscale-switch')
-                switch.bind_value(settings, 'use_grayscale_palette')
+    ui.label('General').classes('text-xl font-bold leading-tight')
+    with ui.column().classes('mt-1 gap-2'):
+        with ui.row().classes('gap-2 items-center'):
+            ui.label('Local settings file')
+            ui.switch(value=settings.use_local_settings_file).props('dense').mark('local-location-switch') \
+                .on_value_change(lambda e: settings.set_local_location(e.value))
+        with ui.row().classes('gap-2 items-center'):
+            ui.label('Remember last project')
+            ui.switch().props('dense')
+    ui.label('Visual').classes('mt-6 text-xl font-bold leading-tight')
+    with ui.column().classes('mt-1 gap-2'):
+        with ui.row().classes('gap-2 items-center'):
+            ui.label('Grayscale pixel grid')
+            switch = ui.switch(value=settings.use_grayscale_palette).props('dense').mark('grayscale-switch')
+            switch.bind_value(settings, 'use_grayscale_palette')
