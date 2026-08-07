@@ -79,7 +79,7 @@ emitter module), `TilesetKind.OBJECT`, `GBC` hardware mode literal.
 structure still exists from the original AI exploration phases.)
 
 ```
-pythongui/
+gbtilekit/
 ├── components/                  # UI tabs — RENAMING TO tabs/ in Session 4
 │   ├── __init__.py
 │   ├── main_tab.py              # folder picker — DELETING in Session 4
@@ -181,5 +181,6 @@ session.
   import) **are fixed as part of this PR** in Session 1.
 - **Tests for external-Paeth import use a hand-crafted byte fixture**, not a
   Pillow dependency.
-- **Repo name `pythongui`** is stale but kept out of scope for this PR. Add
-  as ROADMAP entry so it is not re-discovered later.
+- **Repo/package name `gbtilekit`** (renamed from the stale `pythongui` after
+  Session 1, when the remote was created). Keep package metadata and the
+  per-user config dir on `gbtilekit`.

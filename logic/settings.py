@@ -45,7 +45,7 @@ class Settings:
             base = Path.home() / 'Library' / 'Application Support'
         else:
             base = Path(os.environ.get('XDG_CONFIG_HOME') or Path.home() / '.config')
-        return base / 'pythongui' / 'settings.json'
+        return base / 'gbtilekit' / 'settings.json'
 
     def load(self) -> None:
         """Load settings from file into attributes.
