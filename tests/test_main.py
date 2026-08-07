@@ -226,7 +226,7 @@ async def test_remember_last_project_saved_on_tab_change(user: User, tmp_path: P
 
 async def test_settings_general_toggle_switches_location(user: User, tmp_path: Path) -> None:
     prefs._project_file = tmp_path / 'prefs.json'
-    prefs._system_file = lambda: tmp_path / 'prefs-system.json'  # noqa: B028
+    prefs._system_file = lambda: tmp_path / 'prefs-system.json'
     prefs._system_file().parent.mkdir(parents=True, exist_ok=True)
     prefs.path = prefs._system_file()
     prefs.use_local_settings_file = False

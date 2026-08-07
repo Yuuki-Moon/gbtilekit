@@ -12,8 +12,8 @@ def open_settings_folder() -> None:
     folder = prefs.path.parent
     folder.mkdir(parents=True, exist_ok=True)
     if sys.platform == 'win32':
-        subprocess.Popen(['explorer', str(folder)])  # noqa: S607
+        subprocess.Popen(['explorer', str(folder)])
     elif sys.platform == 'darwin':
-        subprocess.Popen(['open', str(folder)])  # noqa: S607
+        subprocess.Popen(['open', str(folder)])
     else:
-        subprocess.Popen(['xdg-open', str(folder)])  # noqa: S607
+        subprocess.Popen(['xdg-open', str(folder)])
