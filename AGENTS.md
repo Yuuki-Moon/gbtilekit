@@ -1,0 +1,185 @@
+# AGENTS.md
+
+Ground truth for opencode (and any AI assistant) working in this repo. Read
+this before touching code. Update it whenever you change the architecture,
+vocabulary, or workflow.
+
+## Mission
+
+**GBDK Designer** is a desktop tool for designing Game Boy graphics that will
+be consumed by [GBDK](https://github.com/gbdk-2020/gbdk-2020) C projects. The
+tool focuses on **graphics only** — editing tiles, tilesets, and (future)
+tilemaps, sprites, metasprites, and palettes, and exporting them into a GBDK
+source tree as PNGs today and as `.c`/`.h` arrays later. It does not generate
+or edit game code, sound, or any non-graphics asset.
+
+The tool is built on [NiceGUI](https://nicegui.io) in native mode (pywebview
+desktop window), targeting Python 3.10+.
+
+## GBDK domain context
+
+GBDK has no enforced project layout. Different teams place `gfx/`, `src/`,
+`res/`, `banks/` differently. So GBdk Designer uses a **tool-project file**
+model (mirroring [GBTD/GBMB](https://github.com/bwdvred/GBTD-GBMB-the-easy-way)):
+each `.gbdk-designer.json` file IS one project, holds all editable data plus
+per-asset export destinations, and lives wherever the user wants it.
+
+Game Boy hardware worth knowing:
+- A **Tile** is one 8×8 pattern, 2bpp (16 bytes once delivered to GBDK).
+- **BG** vs **OBJ**: background tiles and sprite tiles live in separate VRAM
+  regions; tomorrow both will be edited with the same 8×8 editor.
+- **Tileset**: collection of tile patterns; persisted as loose PNGs in a
+  per-tileset folder next to the project file (default `graphics/<name>/`).
+- **Tilemap**: a 2D grid of tile indices (background composition). Future.
+- **Metasprite**: a composed sprite out of multiple OBJ placements. Future.
+- DMG has exactly **4 shades** (light→dark, indices 0–3) — explicitly NOT
+  "colors".
+- "DMG green" and "grayscale" are **Display themes** — cosmetic RGB skins of
+  the same 4 underlying shades. They exist only in the editor; PNG export
+  renders the grays theme.
+- **GBPalette** is reserved for a *real* GBC palette (4 RGB entries used by
+  `set_bkg_palette`). DMG has no GBPalette. GBC support is future.
+
+## Canonical vocabulary table
+
+| Term                | Meaning                                                        | Code identifier            |
+| ------------------- | -------------------------------------------------------------- | -------------------------- |
+| **Project**         | The GBDK graphics tool-project; a `.gbdk-designer.json` file.  | `Project`                  |
+| **Tile**            | One 8×8 Game Boy tile pattern (2bpp).                          | `Tile`                     |
+| **Tileset**         | A collection of `Tile`s, persisted as loose PNGs.              | `Tileset`                  |
+| **TileMap**         | A 2D grid of tile indices (future).                            | `TileMap`                  |
+| **Sprite**          | An OBJ tile pattern (future).                                  | `Sprite`                   |
+| **Metasprite**      | A composed sprite (multiple OBJ placements) (future).          | `Metasprite`               |
+| **Shade**           | DMG shade 0–3. `BLANK_SHADE = 0` is the lightest (eraser).      | `Literal[0, 1, 2, 3]`      |
+| **DisplayTheme**    | Cosmetic RGB mapping for the 4 DMG shades.                    | `DisplayTheme`             |
+| **GBPalette**       | Real GBC 4-color palette (future).                             | `GBPalette`                |
+| **Tileset kind**    | `"background"` vs `"object"` (future).                          | `TilesetKind`              |
+| **Display theme value** | `"dmg-green"` or `"grayscale"` literals.                  | `str` literal              |
+| **App prefs**       | Tool-level user preferences (last project, defaults).         | `AppPrefs`                 |
+| **Tiles dir**       | Folder of PNG tiles for one tileset.                           | `Tileset.png_dir`          |
+
+### Reserved identifiers (do not squat or rename)
+
+These names are reserved for future features. Use them only when implementing
+the matching feature, and never re-purpose them for something else.
+
+`TileMap`, `Sprite`, `Metasprite`, `GBPalette`, `gbdk_io` (future `.c`/`.h`
+emitter module), `TilesetKind.OBJECT`, `GBC` hardware mode literal.
+
+### Spelling rules
+
+- **Code identifiers**: American English — `gray`, `color`, `gray_theme`.
+- **UI labels**: free-form ("Grayscale", "DMG green" — capitalization
+  matches NiceGUI typography conventions for the chosen font).
+- One spelling per concept across the codebase.
+
+## Current repository state
+
+(Updated as the refactor progresses. Today: Session 0 in flight. The legacy
+structure still exists from the original AI exploration phases.)
+
+```
+pythongui/
+├── components/                  # UI tabs — RENAMING TO tabs/ in Session 4
+│   ├── __init__.py
+│   ├── main_tab.py              # folder picker — DELETING in Session 4
+│   ├── settings_tab.py          # settings UI — rewriting in Session 4
+│   └── tile_tab.py              # tile editor — RENAMING + REWRITING in Session 4
+├── logic/
+│   ├── __init__.py             # re-exports AppState/do_something/on_*
+│   ├── actions.py              # DELETING in Session 2 (folded into state.py)
+│   ├── app.py                  # AppState + app_state — RENAMING to state.py
+│   │                            # in Session 2
+│   ├── board.py                # TileBoard — RENAMING to tile.py (Tile) in S2
+│   ├── export.py               # PNG codec + tile FS — SPLITTING in Session 3
+│   │                            # into png_codec.py + tile_files.py
+│   ├── palette.py              # palette CONSTANTS — REPLACING with
+│   │                            # display_themes.py (DisplayTheme) in Session 2
+│   ├── settings.py             # Settings — DELETING in Session 3 (replaced by
+│   │                            # project.py + prefs.py)
+│   ├── shutdown.py              # MERGING into lifecycle.py in Session 2
+│   └── startup.py               # MERGING into lifecycle.py in Session 2
+├── tests/
+│   ├── conftest.py
+│   ├── test_*.py
+│   └── tile_*.png (gitignored)
+├── assets/
+│   ├── fonts/
+│   └── icon.ico
+├── main.py
+├── pyproject.toml
+├── README.md
+└── .gitignore
+```
+
+## Run commands
+
+```bash
+.venv/bin/ruff check .    # lint
+.venv/bin/pyright         # type check (installed in Session 0.3)
+.venv/bin/pytest          # ~65 unit + UI tests, ~1.4s wall
+```
+
+All three must pass at every commit. `native=True` UI tests run headless via
+the NiceGUI `user` plugin (configured in pyproject `[tool.pytest.ini_options]`
+via `addopts = '-p nicegui.testing.user_plugin'`).
+
+A wizard-style dialog is added in Session 4 (`views/new_project_dialog.py`) for
+creating new projects; today (pre-Session-4) the app uses a single-folder
+"Open tiles folder" workflow that gets replaced.
+
+## Workflow rules
+
+- **One commit per logical step.** The plan documents ~21 commits across 5
+  sessions; each commit is small enough to review independent of the next.
+- **Green tree at every commit.** After each commit, all three gates
+  (`ruff`/`pyright`/`pytest`) must pass. If a change intentionally leaves
+  tests red (only acceptable in Session 3 step 3.5→4.4 transition), say so
+  explicitly in the commit message.
+- **Hard-cut migration**: there are no previous shipped users other than the
+  author. When the architecture changes (Settings → Project+AppPrefs), do
+  not write migration code — just delete the old module and document the
+  break in README.
+- **No placeholders committed.** If a future feature (Tilemaps, Sprites,
+  …) is not implemented this session, do not add empty stubs. Add it to
+  `docs/ROADMAP.md` instead so the reservation is documented without a
+  dead-code file. (Past AI sessions committed `second_tab.py`,
+  `logic/stopwatch.py`, `logic/files.py` as boilerplate exercises; those
+  have all been deleted.)
+- **Vendored docs forbidden.** The previous `llm.txt` (57KB NiceGUI
+  reference) was deleted in Session 0.1 and gitignored. If you need the
+  NiceGUI reference, fetch it live via `web_fetch`.
+
+## Decision log
+
+Append a new dated entry each time you change a decision made in an earlier
+session.
+
+### 2026-08-07 — Initial decisions (Session 0)
+
+- **Scope locked**: GBDK graphics companion; graphics only.
+- **Workflow 2 locked**: GBTD-style tool-project file (`.gbdk-designer.json`),
+  per-tileset PNG storage auto-defaulted to `graphics/<name>/`, per-tileset
+  export config (only the destination path field ships today; variable/bank
+  fields arrive with the C-source emitter).
+- **DMG-greens vs grayscale** are **display themes**, NOT palettes. Real
+  palettes (`GBPalette`) reserved for future GBC work.
+- **Reserved nouns**: `Tile`, `Tileset`, `TileMap`, `Sprite`, `Metasprite`,
+  `GBPalette`, `DisplayTheme`, `TilesetKind`, `gbdk_io`, `GBC` hardware
+  mode. Do not re-purpose.
+- **Hard-cut migration** for current users — no auto-migration. README
+  documents the break.
+- **No tab placeholder commits**. Future tabs (Tilemaps, Sprites, Palettes)
+  added only when they ship. Document reservations in `docs/ROADMAP.md`.
+- **Wizard for New Project** (multi-field dialog) instead of OS file dialog.
+- **Header bar** ships in this PR (replaces the "Project" tab; eliminates
+  the `ready_to_operate` gate UX).
+- **Type checker**: pyright added in Session 0.3; strict per touched module.
+- **Spelling**: American English in code (`GRAY_THEME`); UI labels are
+  free-form.
+- **PNG codec bugs** (encoder mask, decoder PNG-filter BPP, external-Paeth
+  import) **are fixed as part of this PR** in Session 1.
+- **Tests for external-Paeth import use a hand-crafted byte fixture**, not a
+  Pillow dependency.
+- **Repo name `pythongui`** is stale but kept out of scope for this PR. Add
+  as ROADMAP entry so it is not re-discovered later.
