@@ -52,25 +52,27 @@ app.on_startup(on_startup)
 app.on_shutdown(on_shutdown)
 
 
-def _restore_last_project() -> None:
+def _restore_last_project() -> list[str]:
     if app_state.ready_to_operate:
-        return
+        return []
     if not prefs.remember_last_project or not prefs.last_project_path:
-        return
+        return []
     try:
         project = Project.load(prefs.last_project_path)
     except (OSError, ValueError):
         prefs.last_project_path = None
         prefs.save()
-        return
-    if project.tilesets:
-        app_state.make_ready(project, project.tilesets[0])
-        prefs.set_project_file(Path(prefs.last_project_path))
+        return ['Last project could not be opened and has been forgotten']
+    if not project.tilesets:
+        return ['Last project has no tilesets']
+    app_state.make_ready(project, project.tilesets[0])
+    prefs.set_project_file(Path(prefs.last_project_path))
+    return []
 
 
 @ui.page('/')
 def index() -> None:
-    _restore_last_project()
+    notifications = _restore_last_project()
     ui.colors(primary='#306230', secondary='#8bac0f', accent='#0f380f')
     ui.query('body').style('background-color: #d6d0c4')
     ui.query('body').style(f'font-family: {FONT_FAMILY}, monospace')
@@ -165,6 +167,9 @@ def index() -> None:
             settings_tab.render()
         with ui.tab_panel(tab_tile).classes('bg-gray-200'):
             tile_tab_refresh = tile_tab.render()
+
+    for message in notifications:
+        ui.notify(message, type='warning')
 
 
 def _run_app() -> None:

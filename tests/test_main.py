@@ -96,6 +96,15 @@ async def test_restore_project_wires_local_prefs_location(user: User, tmp_path: 
     assert loaded.name == 'Local Prefs Test'
 
 
+async def test_restore_failure_notifies_user(user: User, tmp_path: Path) -> None:
+    prefs.remember_last_project = True
+    prefs.last_project_path = str(tmp_path / 'missing.gbdk-designer.json')
+    prefs.save()
+    await user.open('/')
+    await user.should_see('Last project could not be opened and has been forgotten')
+    assert prefs.last_project_path is None
+
+
 async def test_new_project_wizard_updates_header(user: User, tmp_path: Path) -> None:
     project_location = tmp_path / 'projects'
     project_location.mkdir(parents=True, exist_ok=True)
