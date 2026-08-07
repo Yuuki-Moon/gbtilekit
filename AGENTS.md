@@ -157,6 +157,14 @@ root. There is no `gbtilekit/` source package wrapper; the pip package name is
 - **Vendored docs forbidden.** The previous `llm.txt` (57KB NiceGUI
   reference) was deleted in Session 0.1 and gitignored. If you need the
   NiceGUI reference, fetch it live via `web_fetch`.
+- **New prefs options must follow conventions.** Before adding any option to
+  the settings panel, research how comparable open-source tools group that
+  kind of option (search the web for e.g. "settings Appearance vs General
+  font size"). Follow the dominant convention: visual/appearance options
+  (font size, theme, density) live in their own **Appearance** section,
+  behavioral options (remember-last-project, storage location) live in
+  **General**; never dump appearance options into General. Note the research
+  result and the chosen placement in the commit message.
 
 ## Decision log
 
