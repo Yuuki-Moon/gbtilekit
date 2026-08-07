@@ -52,7 +52,8 @@ refactor plan. Future-feature reservations and known issues live in
 .venv/bin/python main.py --open-settings   # open the prefs folder and exit
 ```
 
-Use the header bar to **New Project** or **Open Project**. Once a project is
-active, the **Tile** tab lets you paint 8×8 DMG tiles. Prefs (including
-"Remember last project" and "Local settings file") are under the settings gear
-icon in the header.
+Use the header bar to **New Project** or **Open Project** (pick a project
+folder; the first `.gbdk-designer.json` inside it is loaded). Once a project
+is active, the **Tile** tab lets you paint 8×8 DMG tiles. Prefs (including
+"Remember last project", "Local settings file", and "Font size") are under
+the settings gear icon in the header.
