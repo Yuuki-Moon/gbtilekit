@@ -17,6 +17,7 @@ from logic.export import (
     load_tile_png,
     write_single_tile_png,
 )
+from logic.palette import GREY_COLORS
 
 FIXTURES_DIR = Path(__file__).parent / 'fixtures'
 
@@ -205,6 +206,13 @@ def test_export_uses_grayscale_palette(tmp_path) -> None:
     chunks = _chunks(export_single_tile_png(board, tmp_path).read_bytes())
     palette = [tuple(chunks[b'PLTE'][i:i + 3]) for i in range(0, 12, 3)]
     assert palette == list(GRAY_EXPORT_COLORS)
+
+
+def test_export_palette_matches_display_gray_theme() -> None:
+    # Exported PNGs must render with the same shades the editor displays,
+    # or a tile will look different in-game than it does on screen.
+    display = [tuple(int(GREY_COLORS[i][j:j + 2], 16) for j in (1, 3, 5)) for i in range(4)]
+    assert list(GRAY_EXPORT_COLORS) == display
 
 
 def test_export_maps_board_indices_to_palette(tmp_path) -> None:

@@ -11,7 +11,9 @@ FILENAME_EXTENSION = '.png'
 
 # Four grayscale shades, brightest -> darkest, per the DMG spec. Each color
 # index (board value 0-3) maps straight into the palette.
-GRAY_EXPORT_COLORS = ((0xFF, 0xFF, 0xFF), (0xAA, 0xAA, 0xAA), (0x55, 0x55, 0x55), (0x00, 0x00, 0x00))
+# Values must match logic/palette.GREY_COLORS (the editor's gray display
+# theme) so exported PNGs render identically to what the user sees in-app.
+GRAY_EXPORT_COLORS = ((0xFF, 0xFF, 0xFF), (0xC0, 0xC0, 0xC0), (0x60, 0x60, 0x60), (0x00, 0x00, 0x00))
 
 
 def _png_chunk(chunk_type: bytes, data: bytes) -> bytes:
