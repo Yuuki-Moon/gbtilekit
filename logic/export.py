@@ -163,7 +163,7 @@ def _paeth(a: int, b: int, c: int) -> int:
 
 
 def _decode_scanlines(data: bytes, width: int, height: int, bit_depth: int) -> list[list[int]]:
-    per_byte = 8 // bit_depth
+    bpp = max(1, bit_depth // 8)
     stride = (width * bit_depth + 7) // 8
     raw = zlib.decompress(data)
     rows = []
@@ -175,9 +175,9 @@ def _decode_scanlines(data: bytes, width: int, height: int, bit_depth: int) -> l
         line = bytearray(raw[pos:pos + stride])
         pos += stride
         for i in range(stride):
-            left = line[i - per_byte] if i >= per_byte else 0
+            left = line[i - bpp] if i >= bpp else 0
             above = prev[i]
-            above_left = prev[i - per_byte] if i >= per_byte else 0
+            above_left = prev[i - bpp] if i >= bpp else 0
             if filter_type == 1:
                 line[i] = (line[i] + left) & 0xFF
             elif filter_type == 2:

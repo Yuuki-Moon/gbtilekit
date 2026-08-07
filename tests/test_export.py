@@ -5,7 +5,9 @@ import pytest
 from logic.board import TileBoard
 from logic.export import (
     GRAY_EXPORT_COLORS,
+    _decode_scanlines,
     _pack_indices,
+    _paeth,
     build_tile_png,
     ensure_tiles,
     export_blank_single_tile,
@@ -78,6 +80,66 @@ def test_pack_indices_bit_depth_8_masks_to_eight_bits() -> None:
     assert _pack_indices([0xFF], 8) == b'\xff'
     assert _pack_indices([0x00, 0x80], 8) == b'\x00\x80'
     assert _pack_indices([0xAA, 0x55], 8) == b'\xaa\x55'
+
+
+def _filter_scanlines(
+    pixel_rows: list[list[int]], bit_depth: int, filter_type: int, width: int
+) -> bytes:
+    """Apply a PNG scanline filter forward to raw pixel rows (encoder view).
+
+    Uses the spec-correct byte-per-pixel lookback (``bpp = max(1, bit_depth // 8)``)
+    for filters 1/3/4, so the round-trip below exercises the decoder's neighbor
+    math instead of mirroring the decoder's (potentially wrong) assumption.
+    """
+    bpp = max(1, bit_depth // 8)
+    stride = (width * bit_depth + 7) // 8
+    out = bytearray()
+    prev = bytearray(stride)
+    for row in pixel_rows:
+        packed = bytearray(_pack_indices(row, bit_depth))
+        filtered = bytearray(stride)
+        for i in range(stride):
+            left = packed[i - bpp] if i >= bpp else 0
+            above = prev[i]
+            above_left = prev[i - bpp] if i >= bpp else 0
+            if filter_type == 0:
+                filtered[i] = packed[i]
+            elif filter_type == 1:
+                filtered[i] = (packed[i] - left) & 0xFF
+            elif filter_type == 2:
+                filtered[i] = (packed[i] - above) & 0xFF
+            elif filter_type == 3:
+                filtered[i] = (packed[i] - (left + above) // 2) & 0xFF
+            elif filter_type == 4:
+                filtered[i] = (packed[i] - _paeth(left, above, above_left)) & 0xFF
+            else:
+                raise AssertionError(f'unexpected filter type {filter_type}')
+        out.append(filter_type)
+        out.extend(filtered)
+        prev = packed
+    return bytes(out)
+
+
+@pytest.mark.parametrize('filter_type', range(5))
+def test_decode_scanlines_round_trips_all_filters(filter_type: int) -> None:
+    rows = [[(r * 8 + c) % 4 for c in range(8)] for r in range(8)]
+    filtered = _filter_scanlines(rows, bit_depth=2, filter_type=filter_type, width=8)
+    assert _decode_scanlines(zlib.compress(filtered), 8, 8, 2) == rows
+
+
+def test_decode_scanlines_sub_filter_uses_byte_not_pixel_lookback() -> None:
+    # bit_depth 2, 8 px wide -> stride 2 bytes/row. PNG spec says the Sub
+    # filter's left neighbor is the *byte* 1 back (bpp = max(1, bit_depth // 8)),
+    # not 8 // bit_depth = 4 bytes back.
+    row = [3, 3, 0, 0, 1, 1, 2, 2]
+    filtered = _filter_scanlines([row], bit_depth=2, filter_type=1, width=8)
+    assert _decode_scanlines(zlib.compress(filtered), 8, 1, 2) == [row]
+
+
+def test_decode_scanlines_paeth_filter_uses_byte_not_pixel_lookback() -> None:
+    row = [3, 3, 0, 0, 1, 1, 2, 2]
+    filtered = _filter_scanlines([row], bit_depth=2, filter_type=4, width=8)
+    assert _decode_scanlines(zlib.compress(filtered), 8, 1, 2) == [row]
 
 
 def test_export_is_indexed_2_bit_png(tmp_path) -> None:
