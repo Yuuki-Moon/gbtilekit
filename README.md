@@ -17,9 +17,6 @@ python3 -m venv .venv
 
 Open http://localhost:8080.
 
-Configuration is read from environment variables (see `.env.example`):
-`NICEGUI_HOST`, `NICEGUI_PORT`, `NICEGUI_TITLE`, `NICEGUI_STORAGE_SECRET`.
-
 ## Test
 
 ```bash

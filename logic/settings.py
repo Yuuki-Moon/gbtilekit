@@ -4,6 +4,7 @@ Keys persisted to the settings file:
 - use_grayscale_palette: render the tile palette in grayscale
 - use_local_settings_file: store settings in the program folder when True,
   or in the system default location when False
+- remember_last_project: restore the last project on startup
 
 Settings live in exactly one file at a time. On startup the location is read
 from whichever settings file exists, defaulting to the system default
@@ -20,7 +21,11 @@ logger = logging.getLogger(__name__)
 
 class Settings:
     DEFAULT_FILE = Path(__file__).resolve().parent.parent / 'settings.json'
-    DEFAULTS = {'use_grayscale_palette': False, 'use_local_settings_file': False}
+    DEFAULTS = {
+        'use_grayscale_palette': False,
+        'use_local_settings_file': False,
+        'remember_last_project': False,
+    }
 
     def __init__(self, path: Path | None = None) -> None:
         self.project_file = self.DEFAULT_FILE

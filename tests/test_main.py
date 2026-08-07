@@ -9,9 +9,9 @@ from logic.palette import COLORS, GREY_COLORS
 from logic.settings import settings
 
 
-async def test_hello_world(user: User) -> None:
+async def test_project_tab_shows_new_project_button(user: User) -> None:
     await user.open('/')
-    await user.should_see('Hello World')
+    await user.should_see('New Project')
 
 
 async def test_tile_tab(user: User) -> None:
@@ -59,6 +59,17 @@ async def test_settings_saved_on_tab_change(user: User) -> None:
     with open(settings.path, encoding='utf-8') as file:
         data = json.load(file)
     assert data['use_grayscale_palette'] is True
+
+
+async def test_remember_last_project_saved_on_tab_change(user: User) -> None:
+    settings.remember_last_project = False
+    await user.open('/')
+    user.find(marker='settings-tab').click()
+    user.find(marker='remember-last-project-switch').click()
+    user.find('Project').click()
+    with open(settings.path, encoding='utf-8') as file:
+        data = json.load(file)
+    assert data['remember_last_project'] is True
 
 
 async def test_settings_general_toggle_switches_location(user: User, tmp_path) -> None:

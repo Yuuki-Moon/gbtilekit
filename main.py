@@ -86,5 +86,4 @@ if __name__ in {'__main__', '__mp_main__'}:
         title=TITLE,  # used as the browser tab title and window title
         favicon=ICON,                        # browser-tab favicon
         native=True,          # open a standalone desktop window (pywebview)
-        reload=True,          # auto-restart the server on file changes (dev only)
     )

@@ -16,7 +16,7 @@ def test_save_writes_expected_json(tmp_path) -> None:
     settings.save()
     with open(settings.path, encoding='utf-8') as file:
         data = json.load(file)
-    assert data == {'use_grayscale_palette': True, 'use_local_settings_file': False}
+    assert data == {'use_grayscale_palette': True, 'use_local_settings_file': False, 'remember_last_project': False}
 
 
 def test_save_creates_parent_dir(tmp_path) -> None:
@@ -36,6 +36,17 @@ def test_load_round_trip(tmp_path) -> None:
     assert target.use_grayscale_palette is True
 
 
+def test_remember_last_project_round_trip(tmp_path) -> None:
+    source = make_settings(tmp_path)
+    source.remember_last_project = True
+    source.use_local_settings_file = True
+    source.save()
+    target = make_settings(tmp_path)
+    target.remember_last_project = False
+    target.load()
+    assert target.remember_last_project is True
+
+
 def test_load_missing_file_creates_defaults(tmp_path) -> None:
     settings = make_settings(tmp_path)
     settings.use_grayscale_palette = True
@@ -46,6 +57,7 @@ def test_load_missing_file_creates_defaults(tmp_path) -> None:
         assert json.load(file) == {
             'use_grayscale_palette': False,
             'use_local_settings_file': False,
+            'remember_last_project': False,
         }
 
 
@@ -96,6 +108,7 @@ def test_save_preserves_unknown_keys(tmp_path) -> None:
         'use_grayscale_palette': True,
         'legacy_key': 'keep-me',
         'use_local_settings_file': False,
+        'remember_last_project': False,
     }
 
 
@@ -106,7 +119,7 @@ def test_save_over_corrupt_file_writes_all_keys(tmp_path) -> None:
     settings.save()
     with open(settings.path, encoding='utf-8') as file:
         data = json.load(file)
-    assert data == {'use_grayscale_palette': True, 'use_local_settings_file': False}
+    assert data == {'use_grayscale_palette': True, 'use_local_settings_file': False, 'remember_last_project': False}
 
 
 def test_location_toggle_defaults_to_system(tmp_path) -> None:
@@ -131,6 +144,7 @@ def test_set_local_location_creates_file_with_current_settings(tmp_path) -> None
         assert json.load(file) == {
             'use_grayscale_palette': True,
             'use_local_settings_file': True,
+            'remember_last_project': False,
         }
 
 
@@ -173,6 +187,7 @@ def test_set_local_location_disabled_switches_to_system(tmp_path) -> None:
         assert json.load(file) == {
             'use_grayscale_palette': True,
             'use_local_settings_file': False,
+            'remember_last_project': False,
         }
 
 
