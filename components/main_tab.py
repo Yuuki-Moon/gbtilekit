@@ -6,7 +6,7 @@ from pathlib import Path
 from nicegui import app, ui
 
 from logic import do_something
-from logic.app import app_state
+from logic.state import app_state
 
 
 def render(on_do_something: Callable[[], None] = do_something) -> None:

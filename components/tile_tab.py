@@ -5,8 +5,8 @@ from pathlib import Path
 
 from nicegui import ui
 
-from logic.app import app_state
 from logic.export import ensure_tiles, export_blank_single_tile, load_tile_png, write_single_tile_png
+from logic.state import app_state
 from logic.tile import Tile
 
 DMG_GREEN = ('#9bbc0f', '#6e8a08', '#306230', '#0f380f')

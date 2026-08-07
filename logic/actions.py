@@ -1,6 +1,6 @@
 """User actions."""
 
-from logic.app import app_state
+from logic.state import app_state
 
 
 def do_something() -> None:

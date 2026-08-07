@@ -7,8 +7,8 @@ from nicegui import app, ui
 from components import main_tab, settings_tab, tile_tab
 from logic import on_shutdown, on_startup
 from logic.actions import do_something
-from logic.app import app_state
 from logic.settings import settings
+from logic.state import app_state
 
 # Icon location: path is relative to the working directory (project root),
 # e.g. 'assets/icon.ico' = <project>/assets/icon.ico.

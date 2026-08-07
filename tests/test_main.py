@@ -4,9 +4,9 @@ from nicegui import events, ui
 from nicegui.elements.grid import Grid
 from nicegui.testing import User
 
-from logic.app import app_state
 from logic.export import export_blank_single_tile, load_tile_png
 from logic.settings import settings
+from logic.state import app_state
 
 
 def release_mouse(user: User) -> None:
