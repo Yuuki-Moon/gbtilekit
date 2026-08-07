@@ -1,18 +1,10 @@
-"""Tile board PNG codec and export helpers (Game Boy DMG compatible)."""
+"""Pure PNG encode/decode for Game Boy DMG tile images (indexed 2bpp)."""
 
 import zlib
 from pathlib import Path
 
-from logic.tile import Tile
-
 PNG_SIGNATURE = b'\x89PNG\r\n\x1a\n'
-FILENAME_BASE = 'tile'
-FILENAME_EXTENSION = '.png'
 
-# Four grayscale shades, brightest -> darkest, per the DMG spec. Each color
-# index (board value 0-3) maps straight into the palette.
-# Values must match logic/palette.GREY_COLORS (the editor's gray display
-# theme) so exported PNGs render identically to what the user sees in-app.
 GRAY_EXPORT_COLORS = ((0xFF, 0xFF, 0xFF), (0xC0, 0xC0, 0xC0), (0x60, 0x60, 0x60), (0x00, 0x00, 0x00))
 
 
@@ -56,7 +48,6 @@ def _encode_idat(tiles: list[list[int]], bit_depth: int) -> bytes:
 
 
 def build_tile_png(tiles: list[list[int]], colors: tuple[tuple[int, int, int], ...]) -> bytes:
-    """Render a 2D list of color indices into indexed-color PNG bytes."""
     height = len(tiles)
     width = len(tiles[0]) if height else 0
     bit_depth = max(1, (len(colors) - 1).bit_length())
@@ -68,72 +59,6 @@ def build_tile_png(tiles: list[list[int]], colors: tuple[tuple[int, int, int], .
         _png_chunk(b'IEND', b''),
     ]
     return b''.join(chunks)
-
-
-def _next_path(output_dir: Path) -> Path:
-    """Return the next available ``tile_<n>.png`` path in the output folder."""
-    highest = 0
-    for file in output_dir.glob(f'{FILENAME_BASE}_*{FILENAME_EXTENSION}'):
-        try:
-            number = int(file.stem.rsplit('_', 1)[1])
-        except (ValueError, IndexError):
-            continue
-        highest = max(highest, number)
-    return output_dir / f'{FILENAME_BASE}_{highest + 1}{FILENAME_EXTENSION}'
-
-
-def write_single_tile_png(board: Tile, path: Path | str) -> Path:
-    """Overwrite the given file with a grayscale 4-color PNG of the board.
-
-    The parent folder is created if it does not exist; any existing content at
-    ``path`` is replaced.
-    """
-    path = Path(path)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(build_tile_png(board.tiles, GRAY_EXPORT_COLORS))
-    return path
-
-
-def export_single_tile_png(board: Tile, output_location: Path | str) -> Path:
-    """Save a single tile board as a new sequential PNG in the given location.
-
-    The location is a folder; the image is written inside it using a
-    sequential name (``tile_1.png``, ``tile_2.png``, ...). The folder is
-    created if it does not exist.
-    """
-    output_dir = Path(output_location)
-    output_dir.mkdir(parents=True, exist_ok=True)
-    return write_single_tile_png(board, _next_path(output_dir))
-
-
-def export_blank_single_tile(output_location: Path | str) -> Path:
-    """Save a blank (all-white) 8x8 single tile PNG in the given location."""
-    return export_single_tile_png(Tile(), output_location)
-
-
-def ensure_tiles(output_location: Path | str) -> list[Path]:
-    """Return the tiles in a folder, creating a blank single tile if it has none."""
-    folder = Path(output_location)
-    files = list_tiles(folder)
-    if not files:
-        export_blank_single_tile(folder)
-        files = list_tiles(folder)
-    return files
-
-
-def list_tiles(output_location: Path | str) -> list[Path]:
-    """Return the PNG images in a folder, sorted by the trailing number in their names."""
-    folder = Path(output_location)
-    if not folder.is_dir():
-        return []
-
-    def key(path: Path) -> tuple[int, str]:
-        try:
-            return int(path.stem.rsplit('_', 1)[1]), path.name
-        except (ValueError, IndexError):
-            return 10**9, path.name
-
-    return sorted(folder.glob('*.png'), key=key)
 
 
 def _nearest_shade_index(rgb: tuple[int, int, int]) -> int:
@@ -196,11 +121,6 @@ def _decode_scanlines(data: bytes, width: int, height: int, bit_depth: int) -> l
 
 
 def load_tile_png(path: Path | str) -> list[list[int]]:
-    """Read an 8x8 tile PNG and return a grid of color indices (0-3).
-
-    Supports indexed-color and grayscale PNGs (bit depth up to 8). Each pixel
-    is mapped to the nearest of the four DMG grayscale shades.
-    """
     try:
         data = Path(path).read_bytes()
     except OSError as error:
