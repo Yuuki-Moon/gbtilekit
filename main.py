@@ -1,5 +1,7 @@
 """NiceGUI application entry point."""
 
+import argparse
+import sys
 from collections.abc import Callable
 from pathlib import Path
 
@@ -9,6 +11,7 @@ from components import settings_tab, tile_tab
 from logic import on_shutdown, on_startup
 from logic.prefs import prefs
 from logic.project import Project, Tileset
+from logic.settings_folder import open_settings_folder
 from logic.state import app_state
 from views.new_project_dialog import open_new_project_dialog
 
@@ -163,7 +166,7 @@ def index() -> None:
             tile_tab_refresh = tile_tab.render()
 
 
-if __name__ in {'__main__', '__mp_main__'}:
+def _run_app() -> None:
     app.native.start_args['icon'] = ICON    # native window icon (title bar/taskbar)
     ui.run(
         host='127.0.0.1',   # local only — not reachable from the LAN
@@ -172,3 +175,21 @@ if __name__ in {'__main__', '__mp_main__'}:
         favicon=ICON,                        # browser-tab favicon
         native=True,          # open a standalone desktop window (pywebview)
     )
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description='GBdk Designer')
+    parser.add_argument(
+        '--open-settings',
+        action='store_true',
+        help='Open the settings folder in the file manager and exit',
+    )
+    args, _unknown = parser.parse_known_args()
+    if args.open_settings:
+        open_settings_folder()
+        sys.exit(0)
+    _run_app()
+
+
+if __name__ == '__mp_main__':
+    _run_app()
