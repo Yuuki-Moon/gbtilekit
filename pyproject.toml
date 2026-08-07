@@ -40,10 +40,8 @@ asyncio_mode = 'auto'
 addopts = '-p nicegui.testing.user_plugin'
 
 [tool.pyright]
-# Baseline configuration. Modules being refactored across sessions
-# tighten as they are touched. Initially permissive so the green-tree
-# gate ('pyright' exits 0) can pass; new code must not regress beyond the
-# baseline committed at pyright-baseline.txt.
+# Permissive baseline so the green-tree gate ('pyright' exits 0) can pass.
+# Individual modules are tightened as they are refactored.
 include = ['.']
 venvPath = '.'
 venv = '.venv'
@@ -51,7 +49,7 @@ exclude = [
     '.venv',
     '.pytest_cache',
     '.ruff_cache',
-    'pythongui.egg-info',
+    'gbtilekit.egg-info',
     '__pycache__',
 ]
 reportMissingTypeStubs = 'none'
