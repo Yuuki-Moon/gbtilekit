@@ -11,6 +11,10 @@ No Game Boy Color, Super Game Boy, or other variants are in scope.
 - Per-tileset PNG storage (default `graphics/<tileset>/`)
 - Pure-Python PNG encode/decode for 2bpp indexed tiles
 - New Project wizard and header bar
+- Open Project (load existing `.gbdk-designer.json`)
+- Restore last project on startup (when "Remember last project" is enabled)
+- Tile deletion from the gallery
+- `--open-settings` CLI flag to open the prefs folder
 
 ## Reserved for future work
 

@@ -75,7 +75,7 @@ emitter module), `TilesetKind.OBJECT`, `GBC` hardware mode literal.
 
 ## Current repository state
 
-(Updated as the refactor progresses. Today: Session 4 complete.)
+(Updated as the refactor progresses. Today: Session 5 complete.)
 
 ```
 gbtilekit/
@@ -89,6 +89,7 @@ gbtilekit/
 │   ├── png_codec.py             # pure-Python PNG encode/decode
 │   ├── prefs.py                 # tool-level user preferences
 │   ├── project.py               # Project + Tileset models
+│   ├── settings_folder.py       # open prefs folder in OS file manager
 │   ├── state.py                 # AppState singleton
 │   ├── tile.py                  # Tile (8x8 shade grid)
 │   └── tile_files.py            # PNG filesystem operations
@@ -115,7 +116,7 @@ gbtilekit/
 ```bash
 .venv/bin/ruff check .    # lint
 .venv/bin/pyright         # type check (installed in Session 0.3)
-.venv/bin/pytest          # ~88 unit + UI tests, ~1.2s wall
+.venv/bin/pytest          # ~96 unit + UI tests, ~1.2s wall
 ```
 
 All three must pass at every commit. `native=True` UI tests run headless via
@@ -124,7 +125,8 @@ via `addopts = '-p nicegui.testing.user_plugin'`).
 
 The New Project wizard lives in `views/new_project_dialog.py` and is opened
 from the header bar. The legacy "Project" tab and folder picker were removed
-in Session 4.
+in Session 4. Session 5 added the Open Project button, restore-last-project on
+startup, tile deletion, and the `--open-settings` CLI flag.
 
 ## Workflow rules
 
@@ -152,6 +154,16 @@ in Session 4.
 
 Append a new dated entry each time you change a decision made in an earlier
 session.
+
+### 2026-08-07 — Session 5 completion
+
+- **Project lifecycle closed**: Open Project, restore-last-project on startup,
+  tile deletion, and the `--open-settings` CLI flag are implemented.
+- **CLI flag behavior**: `python main.py --open-settings` opens the current
+  prefs folder (system or local) in the OS file manager and exits without
+  launching the UI.
+- **`parse_known_args` for argparse**: allows pytest's NiceGUI user plugin to
+  run `main.py` as `__main__` without consuming pytest's own CLI arguments.
 
 ### 2026-08-07 — Scope clarification (Session 4)
 
