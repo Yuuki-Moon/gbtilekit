@@ -162,7 +162,7 @@ def render() -> Callable[[], None]:
                 ui.button('Delete').classes('flex-1').on_click(delete_tile)
             with ui.column().classes('w-full mt-4 gap-2 overflow-y-auto').style('max-height: 55vh') \
                     .mark('tiles-gallery') as gallery:
-                ui.label('Select a tiles folder in the Project tab').classes('text-sm text-gray-500')
+                ui.label('Create or open a project from the header').classes('text-sm text-gray-500')
         with ui.column():
             with ui.grid(columns=GRID_SIZE).style('gap: 0'):
                 for row in range(GRID_SIZE):
