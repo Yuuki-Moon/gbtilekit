@@ -2,7 +2,10 @@
 
 from nicegui import app, ui
 
-from components import main_tab, tile_tab
+from components import main_tab, settings_tab, tile_tab
+from logic.actions import do_something
+from logic.app import app_state
+from logic.settings import settings
 
 # Icon location: path is relative to the working directory (project root),
 # e.g. 'assets/icon.ico' = <project>/assets/icon.ico.
@@ -11,16 +14,65 @@ from components import main_tab, tile_tab
 TITLE = 'Hello World'
 ICON = 'assets/icon.ico'
 
+FONT_FAMILY = 'Pixelify Sans'
+FONT_CSS = """
+@font-face {
+    font-family: 'Pixelify Sans';
+    font-style: normal;
+    font-weight: 400 700;
+    font-display: swap;
+    src: url('/fonts/PixelifySans-latin.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+        U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191,
+        U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+    font-family: 'Pixelify Sans';
+    font-style: normal;
+    font-weight: 400 700;
+    font-display: swap;
+    src: url('/fonts/PixelifySans-latin-ext.woff2') format('woff2');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
+        U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
+        U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+"""
+
+app.add_static_files('/fonts', 'assets/fonts')
+
+app.on_startup(settings.load)
+app.on_shutdown(settings.save)
+
 
 @ui.page('/')
 def index() -> None:
+    ui.colors(primary='#306230', secondary='#8bac0f', accent='#0f380f')
+    ui.query('body').style('background-color: #d6d0c4')
+    ui.query('body').style(f'font-family: {FONT_FAMILY}, monospace')
+    ui.query('body').style('letter-spacing: 0.03em')
+    ui.add_head_html(f'<style>{FONT_CSS}</style>')
+    ui.add_head_html(
+        '<style>.q-tab__label { font-weight: bold !important; font-size: 18px !important; }'
+        ' .q-btn { font-weight: bold; }</style>'
+    )
     with ui.tabs() as tabs:
-        tab_main = ui.tab('Main')
+        tab_settings = ui.tab(name='settings', label='', icon='settings').mark('settings-tab')
+        tab_main = ui.tab('Project')
         tab_tile = ui.tab('Tile')
+        if not app_state.ready_to_operate:
+            tab_tile.disable()
+        tabs.on_value_change(lambda _: settings.save())
     with ui.tab_panels(tabs, value=tab_main):
-        with ui.tab_panel(tab_main):
-            main_tab.render()
-        with ui.tab_panel(tab_tile):
+        with ui.tab_panel(tab_settings).classes('bg-gray-200'):
+            settings_tab.render()
+        with ui.tab_panel(tab_main).classes('bg-gray-200'):
+
+            def make_ready() -> None:
+                do_something()
+                tab_tile.enable()
+
+            main_tab.render(on_do_something=make_ready)
+        with ui.tab_panel(tab_tile).classes('bg-gray-200'):
             tile_tab.render()
 
 
