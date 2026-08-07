@@ -49,8 +49,24 @@ app.on_startup(on_startup)
 app.on_shutdown(on_shutdown)
 
 
+def _restore_last_project() -> None:
+    if app_state.ready_to_operate:
+        return
+    if not prefs.remember_last_project or not prefs.last_project_path:
+        return
+    try:
+        project = Project.load(prefs.last_project_path)
+    except (OSError, ValueError):
+        prefs.last_project_path = None
+        prefs.save()
+        return
+    if project.tilesets:
+        app_state.make_ready(project, project.tilesets[0])
+
+
 @ui.page('/')
 def index() -> None:
+    _restore_last_project()
     ui.colors(primary='#306230', secondary='#8bac0f', accent='#0f380f')
     ui.query('body').style('background-color: #d6d0c4')
     ui.query('body').style(f'font-family: {FONT_FAMILY}, monospace')

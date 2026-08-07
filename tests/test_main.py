@@ -59,6 +59,19 @@ async def test_header_shows_project_name_when_ready(user: User, tmp_path: Path) 
     await user.should_see('tiles')
 
 
+async def test_remember_last_project_restores_on_startup(user: User, tmp_path: Path) -> None:
+    project = Project(name='Restored')
+    tileset = Tileset(name='bg', png_dir=str(tmp_path / 'graphics' / 'bg'))
+    project.tilesets.append(tileset)
+    project_file = project.save(tmp_path / 'project.gbdk-designer.json')
+    prefs.remember_last_project = True
+    prefs.last_project_path = str(project_file)
+    prefs.save()
+    await user.open('/')
+    await user.should_see('Restored')
+    await user.should_see('bg')
+
+
 async def test_new_project_wizard_updates_header(user: User, tmp_path: Path) -> None:
     project_location = tmp_path / 'projects'
     project_location.mkdir(parents=True, exist_ok=True)
