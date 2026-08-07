@@ -174,6 +174,7 @@ def _run_app() -> None:
         title=TITLE,  # used as the browser tab title and window title
         favicon=ICON,                        # browser-tab favicon
         native=True,          # open a standalone desktop window (pywebview)
+        reload=False,         # disable uvicorn file-watcher for the desktop build
     )
 
 
