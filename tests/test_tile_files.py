@@ -204,4 +204,4 @@ def test_write_single_tile_round_trip(tmp_path) -> None:
     board.paint(1, 1, 2)
     board.paint(7, 7, 1)
     path = write_single_tile_png(board, tmp_path / 'tile_1.png')
-    assert load_tile_png(path) == board.tiles
+    assert load_tile_png(path) == board.pixels

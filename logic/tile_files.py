@@ -23,7 +23,7 @@ def _next_path(output_dir: Path) -> Path:
 def write_single_tile_png(board: Tile, path: Path | str) -> Path:
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(build_tile_png(board.tiles, GRAY_EXPORT_COLORS))
+    path.write_bytes(build_tile_png(board.pixels, GRAY_EXPORT_COLORS))
     return path
 
 

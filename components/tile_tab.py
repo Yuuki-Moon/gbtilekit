@@ -153,7 +153,7 @@ def render() -> Callable[[], None]:
                         button = ui.button().props('flat').classes(
                             'w-9 h-9 p-0 rounded-none border border-[#0f380f]'
                         ).mark(f'cell-{row}-{col}')
-                        button.set_background_color(color_hex(board.tiles[row][col]))
+                        button.set_background_color(color_hex(board.pixels[row][col]))
                         button.on('mousedown', lambda e, r=row, c=col: paint_if_pressed(e, r, c))
                         button.on('mouseenter', lambda e, r=row, c=col: paint_if_dragging(e, r, c))
                         row_buttons.append(button)

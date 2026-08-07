@@ -109,8 +109,8 @@ def test_load_tile_round_trip_pattern(tmp_path) -> None:
     board.paint(1, 1, 2)
     board.paint(7, 7, 1)
     path = tmp_path / 'tile_1.png'
-    path.write_bytes(build_tile_png(board.tiles, GRAY_EXPORT_COLORS))
-    assert load_tile_png(path) == board.tiles
+    path.write_bytes(build_tile_png(board.pixels, GRAY_EXPORT_COLORS))
+    assert load_tile_png(path) == board.pixels
 
 
 def test_load_blank_tile(tmp_path) -> None:
