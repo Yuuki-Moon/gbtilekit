@@ -75,34 +75,32 @@ emitter module), `TilesetKind.OBJECT`, `GBC` hardware mode literal.
 
 ## Current repository state
 
-(Updated as the refactor progresses. Today: Session 0 in flight. The legacy
-structure still exists from the original AI exploration phases.)
+(Updated as the refactor progresses. Today: Session 4 complete.)
 
 ```
 gbtilekit/
-├── components/                  # UI tabs — RENAMING TO tabs/ in Session 4
+├── components/                  # UI tabs
 │   ├── __init__.py
-│   ├── main_tab.py              # folder picker — DELETING in Session 4
-│   ├── settings_tab.py          # settings UI — rewriting in Session 4
-│   └── tile_tab.py              # tile editor — RENAMING + REWRITING in Session 4
-├── logic/
-│   ├── __init__.py             # re-exports AppState/do_something/on_*
-│   ├── actions.py              # DELETING in Session 2 (folded into state.py)
-│   ├── app.py                  # AppState + app_state — RENAMING to state.py
-│   │                            # in Session 2
-│   ├── board.py                # TileBoard — RENAMING to tile.py (Tile) in S2
-│   ├── export.py               # PNG codec + tile FS — SPLITTING in Session 3
-│   │                            # into png_codec.py + tile_files.py
-│   ├── palette.py              # palette CONSTANTS — REPLACING with
-│   │                            # display_themes.py (DisplayTheme) in Session 2
-│   ├── settings.py             # Settings — DELETING in Session 3 (replaced by
-│   │                            # project.py + prefs.py)
-│   ├── shutdown.py              # MERGING into lifecycle.py in Session 2
-│   └── startup.py               # MERGING into lifecycle.py in Session 2
+│   ├── settings_tab.py          # settings UI
+│   └── tile_tab.py              # tile editor
+├── logic/                       # application logic, no NiceGUI imports
+│   ├── __init__.py              # re-exports AppState/on_startup/on_shutdown
+│   ├── lifecycle.py             # startup/shutdown hooks
+│   ├── png_codec.py             # pure-Python PNG encode/decode
+│   ├── prefs.py                 # tool-level user preferences
+│   ├── project.py               # Project + Tileset models
+│   ├── state.py                 # AppState singleton
+│   ├── tile.py                  # Tile (8x8 shade grid)
+│   └── tile_files.py            # PNG filesystem operations
+├── views/                       # top-level UI views
+│   ├── __init__.py
+│   └── new_project_dialog.py    # New Project wizard
 ├── tests/
 │   ├── conftest.py
 │   ├── test_*.py
 │   └── tile_*.png (gitignored)
+├── docs/
+│   └── ROADMAP.md               # reserved features + out-of-scope notes
 ├── assets/
 │   ├── fonts/
 │   └── icon.ico
@@ -117,16 +115,16 @@ gbtilekit/
 ```bash
 .venv/bin/ruff check .    # lint
 .venv/bin/pyright         # type check (installed in Session 0.3)
-.venv/bin/pytest          # ~65 unit + UI tests, ~1.4s wall
+.venv/bin/pytest          # ~88 unit + UI tests, ~1.2s wall
 ```
 
 All three must pass at every commit. `native=True` UI tests run headless via
 the NiceGUI `user` plugin (configured in pyproject `[tool.pytest.ini_options]`
 via `addopts = '-p nicegui.testing.user_plugin'`).
 
-A wizard-style dialog is added in Session 4 (`views/new_project_dialog.py`) for
-creating new projects; today (pre-Session-4) the app uses a single-folder
-"Open tiles folder" workflow that gets replaced.
+The New Project wizard lives in `views/new_project_dialog.py` and is opened
+from the header bar. The legacy "Project" tab and folder picker were removed
+in Session 4.
 
 ## Workflow rules
 
@@ -154,6 +152,15 @@ creating new projects; today (pre-Session-4) the app uses a single-folder
 
 Append a new dated entry each time you change a decision made in an earlier
 session.
+
+### 2026-08-07 — Scope clarification (Session 4)
+
+- **DMG only**: the tool covers original Game Boy (DMG) graphics for GBDK. GBC,
+  Super Game Boy, and other variants are out of scope.
+- **No DisplayTheme abstraction**: DMG green is the only editor skin and is
+  hardcoded in `tile_tab.py`. There is no theme switch and no `DisplayTheme`
+  class. The identifier `DisplayTheme` remains reserved for a future UI skin
+  system if one is ever added.
 
 ### 2026-08-07 — Initial decisions (Session 0)
 
