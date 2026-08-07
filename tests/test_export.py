@@ -1,4 +1,5 @@
 import zlib
+from pathlib import Path
 
 import pytest
 
@@ -16,6 +17,8 @@ from logic.export import (
     load_tile_png,
     write_single_tile_png,
 )
+
+FIXTURES_DIR = Path(__file__).parent / 'fixtures'
 
 PNG_SIGNATURE = b'\x89PNG\r\n\x1a\n'
 
@@ -140,6 +143,25 @@ def test_decode_scanlines_paeth_filter_uses_byte_not_pixel_lookback() -> None:
     row = [3, 3, 0, 0, 1, 1, 2, 2]
     filtered = _filter_scanlines([row], bit_depth=2, filter_type=4, width=8)
     assert _decode_scanlines(zlib.compress(filtered), 8, 1, 2) == [row]
+
+
+def test_load_external_paeth_filtered_2bpp_png() -> None:
+    # Hand-crafted fixture built by tests/fixtures/make_paeth_2bpp_8x8.py.
+    # Reproduces what a spec-compliant external encoder (Aseprite/Pillow)
+    # emits for an 8x8 2bpp indexed PNG: Paeth-filtered scanlines with the
+    # correct bpp=1 byte lookback. Before the filter-lookback fix this
+    # silently mis-decoded to wrong indices.
+    path = FIXTURES_DIR / 'paeth_2bpp_8x8.png'
+    assert load_tile_png(path) == [
+        [0, 3, 1, 2, 0, 3, 1, 2],
+        [3, 2, 0, 1, 3, 2, 0, 1],
+        [1, 0, 2, 3, 1, 0, 2, 3],
+        [2, 1, 3, 0, 2, 1, 3, 0],
+        [0, 1, 2, 3, 0, 1, 2, 3],
+        [3, 0, 1, 2, 3, 0, 1, 2],
+        [2, 3, 0, 1, 2, 3, 0, 1],
+        [1, 2, 3, 0, 1, 2, 3, 0],
+    ]
 
 
 def test_export_is_indexed_2_bit_png(tmp_path) -> None:
