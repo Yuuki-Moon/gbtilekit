@@ -84,7 +84,7 @@ def render() -> Callable[[], None]:
             return
         path = export_blank_single_tile(app_state.tiles_dir)
         ui.notify(f'Created blank single tile {path.name} to {path.parent}')
-        refresh(force=True)
+        load_into_editor(path)
 
     def delete_tile() -> None:
         nonlocal selected_path
@@ -146,7 +146,8 @@ def render() -> Callable[[], None]:
                     with ui.column().classes(classes).mark(marker) \
                             .on('click', lambda p=image_path: load_into_editor(p)):
                         image = ui.image(str(image_path)) \
-                            .classes('w-9 h-9 border border-[#306230] bg-white')
+                            .classes('w-9 h-9 border border-[#306230] bg-white') \
+                            .style('image-rendering: pixelated')
                         image.force_reload()
                         thumbnail_images[image_path] = image
         if defaulted and selected_path is not None:

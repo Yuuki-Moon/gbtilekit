@@ -78,12 +78,28 @@ def index() -> None:
     ui.query('body').style(f'font-family: {FONT_FAMILY}, monospace')
     ui.query('body').style('letter-spacing: 0.03em')
     ui.add_head_html(f'<style>{FONT_CSS}</style>')
-    ui.add_head_html(
-        '<style>.q-tab__label { font-weight: bold !important; font-size: 18px !important; }'
-        ' .q-tab.disabled .q-tab__label, .q-tab.disabled .q-tab__icon { visibility: hidden; }'
-        ' .q-btn { font-weight: bold; }</style>'
-    )
+    ui.add_head_html('<style>.q-btn { font-weight: bold; }</style>')
     tile_tab_refresh: Callable[[], None] | None = None
+    show_settings = False
+
+    def show_tile_view() -> None:
+        nonlocal show_settings
+        show_settings = False
+        settings_view.style('display: none')
+        tile_view.style('display: block')
+
+    def show_settings_view() -> None:
+        nonlocal show_settings
+        show_settings = True
+        tile_view.style('display: none')
+        settings_view.style('display: block')
+
+    def toggle_settings() -> None:
+        if show_settings:
+            show_tile_view()
+        else:
+            show_settings_view()
+        prefs.save()
 
     def activate_project(project: Project, tileset: Tileset, project_path: Path) -> None:
         app_state.make_ready(project, tileset)
@@ -92,8 +108,7 @@ def index() -> None:
             prefs.last_project_path = str(project_path)
         project_label.set_text(project.name)
         tileset_label.set_text(tileset.name)
-        tab_tile.enable()
-        tabs.set_value(tab_tile)
+        show_tile_view()
         if tile_tab_refresh is not None:
             tile_tab_refresh()
 
@@ -117,7 +132,6 @@ def index() -> None:
             result = await app.native.main_window.create_file_dialog(
                 dialog_type=webview.FileDialog.OPEN,
                 directory=str(Path.home()),
-                file_types=('GBDK Designer projects (*.gbdk-designer.json)',),
             )
             if result:
                 load_project_from_path(result[0])
@@ -134,14 +148,12 @@ def index() -> None:
         if path:
             load_project_from_path(path)
 
-    tabs_ref: dict[str, ui.tabs] = {}
-
     with ui.header().classes('items-center justify-between bg-[#306230] text-white'):
         with ui.row().classes('items-center gap-4'):
             ui.button(icon='settings').props('flat round color=white') \
                 .classes('text-white') \
                 .mark('settings-tab') \
-                .on('click', lambda: tabs_ref['tabs'].set_value('settings'))
+                .on('click', lambda: toggle_settings())
             ui.label(TITLE).classes('text-lg font-bold')
         with ui.row().classes('items-center gap-4'):
             project_label = ui.label(
@@ -157,23 +169,10 @@ def index() -> None:
                 .on('change', on_file_picked)
             ui.button('Open Project', on_click=open_project).mark('open-project-button')
 
-    with ui.tabs() as tabs:
-        tabs_ref['tabs'] = tabs
-        tab_tile = ui.tab('Tile')
-        if not app_state.ready_to_operate:
-            tab_tile.disable()
-
-    def on_tab_change() -> None:
-        prefs.save()
-        if tabs.value == tab_tile.props['name'] and tile_tab_refresh is not None:
-            tile_tab_refresh()
-
-    tabs.on_value_change(lambda _: on_tab_change())
-    with ui.tab_panels(tabs, value='settings'):
-        with ui.tab_panel('settings').classes('bg-gray-200'):
-            settings_tab.render()
-        with ui.tab_panel(tab_tile).classes('bg-gray-200'):
-            tile_tab_refresh = tile_tab.render()
+    with ui.column().classes('bg-gray-200').style('display: none') as settings_view:
+        settings_tab.render()
+    with ui.column().classes('bg-gray-200') as tile_view:
+        tile_tab_refresh = tile_tab.render()
 
     for message in notifications:
         ui.notify(message, type='warning')

@@ -126,7 +126,9 @@ via `addopts = '-p nicegui.testing.user_plugin'`).
 The New Project wizard lives in `views/new_project_dialog.py` and is opened
 from the header bar. The legacy "Project" tab and folder picker were removed
 in Session 4. Session 5 added the Open Project button, restore-last-project on
-startup, tile deletion, and the `--open-settings` CLI flag.
+startup, tile deletion, and the `--open-settings` CLI flag. Session 5.2 removed
+the tab bar: the tile editor is the default workspace and settings live behind
+the header gear icon.
 
 The repository uses a **flat layout**: `components/`, `logic/`, `views/`,
 `tests/`, `docs/`, `main.py`, `pyproject.toml`, etc. all live at the workspace
@@ -159,6 +161,26 @@ root. There is no `gbtilekit/` source package wrapper; the pip package name is
 
 Append a new dated entry each time you change a decision made in an earlier
 session.
+
+### 2026-08-07 — Workspace views (Session 5.2)
+
+- **No tab bar**. The `ui.tabs`/`ui.tab_panels` layout was removed from
+  `main.py`. The workspace now defaults to the tile editor (with a placeholder
+  until a project is active), and settings live behind the gear icon in the
+  header (left of the app title). Toggling between the tile and settings views
+  swaps `display` on two pre-rendered `ui.column` containers; `prefs.save()` is
+  called on each toggle.
+- **Open Project uses no file filter**: pywebview's `parse_file_type` regex
+  rejects `*.gbdk-designer.json` (hyphen is not a `\w` char), which crashed the
+  native dialog. The `file_types` argument is dropped; invalid picks are
+  rejected by `load_project_from_path`.
+- **New auto-selects**: creating a tile via the tile editor's **New** button now
+  loads it into the editor and selects it in the gallery.
+- **Pixel-art thumbnails**: gallery `ui.image` previews get
+  `image-rendering: pixelated` so tiles upscale by integer factor without
+  smoothing.
+- **Tests**: `user.find('Tile').click()` lines removed (no tabs); the remember
+  test now verifies prefs are saved by toggling the settings gear twice.
 
 ### 2026-08-07 — Housekeeping (Session 5.1)
 

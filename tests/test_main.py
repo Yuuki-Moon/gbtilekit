@@ -121,13 +121,11 @@ async def test_new_project_wizard_updates_header(user: User, tmp_path: Path) -> 
 
 async def test_tile_tab(user: User) -> None:
     await user.open('/')
-    user.find('Tile').click()
     await user.should_see(kind=Grid)
 
 
 async def test_tile_paint_events(user: User) -> None:
     await user.open('/')
-    user.find('Tile').click()
     await user.should_see(kind=Grid)
     user.find(kind=ui.button).trigger('mousedown', {'button': 0})
     user.find(kind=ui.button).trigger('mouseenter', {'buttons': 1})
@@ -137,14 +135,12 @@ async def test_tile_gallery_shows_folder_images(user: User, tmp_path: Path) -> N
     _set_test_project(tmp_path)
     export_blank_single_tile(tmp_path)
     await user.open('/')
-    user.find('Tile').click()
     await user.should_see(marker='tile-thumbnail')
 
 
 async def test_tile_gallery_auto_creates_blank_tile(user: User, tmp_path: Path) -> None:
     _set_test_project(tmp_path)
     await user.open('/')
-    user.find('Tile').click()
     await user.should_see(marker='tile-thumbnail')
     assert (tmp_path / 'tile_1.png').exists()
 
@@ -154,7 +150,6 @@ async def test_clicking_thumbnail_highlights_selected_tile(user: User, tmp_path:
     export_blank_single_tile(tmp_path)
     export_blank_single_tile(tmp_path)
     await user.open('/')
-    user.find('Tile').click()
     await user.should_see(marker='tile-thumbnail')
     user.find(marker='tile-thumbnail').click()
     await user.should_see(marker='selected-tile')
@@ -165,7 +160,6 @@ async def test_first_tile_selected_by_default(user: User, tmp_path: Path) -> Non
     export_blank_single_tile(tmp_path)
     export_blank_single_tile(tmp_path)
     await user.open('/')
-    user.find('Tile').click()
     await user.should_see(marker='tile-thumbnail')
     await user.should_see(marker='selected-tile')
 
@@ -175,7 +169,6 @@ async def test_thumbnails_have_cache_busting_prop(user: User, tmp_path: Path) ->
     export_blank_single_tile(tmp_path)
     export_blank_single_tile(tmp_path)
     await user.open('/')
-    user.find('Tile').click()
     await user.should_see(marker='tile-thumbnail')
     images = user.find(kind=ui.image).elements
     assert len(images) == 2
@@ -187,7 +180,6 @@ async def test_delete_button_removes_selected_tile(user: User, tmp_path: Path) -
     export_blank_single_tile(tmp_path)
     export_blank_single_tile(tmp_path)
     await user.open('/')
-    user.find('Tile').click()
     await user.should_see(marker='selected-tile')
     user.find('Delete').click()
     assert not (tmp_path / 'tile_1.png').exists()
@@ -200,7 +192,6 @@ async def test_paint_saves_to_selected_file(user: User, tmp_path: Path) -> None:
     _set_test_project(tmp_path)
     export_blank_single_tile(tmp_path)
     await user.open('/')
-    user.find('Tile').click()
     await user.should_see(marker='selected-tile')
     user.find(marker='color-1').click()
     user.find(marker='cell-0-0').trigger('mousedown', {'button': 0})
@@ -214,7 +205,6 @@ async def test_drag_saves_once_on_release(user: User, tmp_path: Path) -> None:
     _set_test_project(tmp_path)
     export_blank_single_tile(tmp_path)
     await user.open('/')
-    user.find('Tile').click()
     await user.should_see(marker='selected-tile')
     user.find(marker='color-2').click()
     user.find(marker='cell-0-0').trigger('mousedown', {'button': 0})
@@ -230,7 +220,6 @@ async def test_clear_saves_cleared_board(user: User, tmp_path: Path) -> None:
     _set_test_project(tmp_path)
     export_blank_single_tile(tmp_path)
     await user.open('/')
-    user.find('Tile').click()
     await user.should_see(marker='selected-tile')
     user.find(marker='color-1').click()
     user.find(marker='cell-0-0').trigger('mousedown', {'button': 0})
@@ -240,13 +229,13 @@ async def test_clear_saves_cleared_board(user: User, tmp_path: Path) -> None:
     assert load_tile_png(tmp_path / 'tile_1.png') == [[0] * 8 for _ in range(8)]
 
 
-async def test_remember_last_project_saved_on_tab_change(user: User, tmp_path: Path) -> None:
+async def test_remember_last_project_saved_on_view_toggle(user: User, tmp_path: Path) -> None:
     _set_test_project(tmp_path)
     prefs.remember_last_project = False
     await user.open('/')
     user.find(marker='settings-tab').click()
     user.find(marker='remember-last-project-switch').click()
-    user.find('Tile').click()
+    user.find(marker='settings-tab').click()
     with open(prefs.path, encoding='utf-8') as file:
         data = json.load(file)
     assert data['remember_last_project'] is True
