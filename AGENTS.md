@@ -171,6 +171,23 @@ root. There is no `gbtilekit/` source package wrapper; the pip package name is
 Append a new dated entry each time you change a decision made in an earlier
 session.
 
+### 2026-08-07 — Portable project files (Session 5.6)
+
+- **`png_dir` is now stored relative to the project file** and resolved to an
+  absolute path at load time (`_to_relative`/`_to_absolute` in
+  `logic/project.py`). In memory, `Tileset.png_dir` stays absolute; only the
+  JSON on disk holds the relative form. Absolute paths in older project files
+  load unchanged (no migration needed); paths on a different drive fall back
+  to absolute. `Project` now records `project_file` (the path it was loaded
+  from / saved to). The old absolute-path portability issue is gone from the
+  ROADMAP Known issues list.
+- **Accessibility plan**: the ROADMAP accessibility item now names an
+  **OpenDyslexic font option** (plus a future full UI-scale control) as the
+  next accessibility feature. The font-family is currently fixed to Pixelify
+  Sans; adding OpenDyslexic will mean a new `AppPrefs` key, a bundled
+  `assets/fonts/OpenDyslexic-*.woff2`, an extra `@font-face`, and a font
+  selector in the **Appearance** settings section (per the conventions rule).
+
 ### 2026-08-07 — DMG shell theme (Session 5.4)
 
 - **UI chrome uses physical DMG-01 shell colors**: body background is the

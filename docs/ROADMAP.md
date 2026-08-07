@@ -15,6 +15,9 @@ No Game Boy Color, Super Game Boy, or other variants are in scope.
 - Restore last project on startup (when "Remember last project" is enabled)
 - Tile deletion from the gallery
 - `--open-settings` CLI flag to open the prefs folder
+- Font size picker (Settings → Appearance)
+- Portable project files: `png_dir` stored relative to the project file and
+  resolved on load
 
 ## Reserved for future work
 
@@ -24,16 +27,14 @@ reserved in the codebase and in `AGENTS.md`:
 - **TileMap** — 2D grid of tile indices for background composition
 - **Sprite** — OBJ tile patterns
 - **Metasprite** — composed sprites made of multiple OBJ placements
-- **Accessibility** — font size and UI scaling option that increases all text
-  and widget sizes for readability
+- **Accessibility** — a dyslexia-friendly **OpenDyslexic** font option and a
+  full UI-scale control that increases all text and widget sizes for
+  readability. (A font-size picker already ships under Settings →
+  Appearance; the font-family is currently fixed to Pixelify Sans.)
 
 ## Known issues
 
-- **Project files store `png_dir` as an absolute path.** A `.gbdk-designer.json`
-  created on one machine (or in one directory) will not find its tile PNGs if
-  moved. The planned fix is to store `png_dir` relative to the project file's
-  parent directory and resolve it to an absolute path at load time, with
-  `Project` remembering the path it was loaded from.
+- None currently tracked.
 
 ## Out of scope
 
