@@ -25,6 +25,14 @@ reserved in the codebase and in `AGENTS.md`:
 - **Sprite** — OBJ tile patterns
 - **Metasprite** — composed sprites made of multiple OBJ placements
 
+## Known issues
+
+- **Project files store `png_dir` as an absolute path.** A `.gbdk-designer.json`
+  created on one machine (or in one directory) will not find its tile PNGs if
+  moved. The planned fix is to store `png_dir` relative to the project file's
+  parent directory and resolve it to an absolute path at load time, with
+  `Project` remembering the path it was loaded from.
+
 ## Out of scope
 
 - **GBC / Game Boy Color**: no `GBPalette`, no GBC hardware mode, no color
