@@ -5,6 +5,7 @@ import pytest
 from logic.board import TileBoard
 from logic.export import (
     GRAY_EXPORT_COLORS,
+    _pack_indices,
     build_tile_png,
     ensure_tiles,
     export_blank_single_tile,
@@ -61,6 +62,22 @@ def test_export_creates_missing_directory(tmp_path) -> None:
     target = tmp_path / 'nested' / 'folder'
     path = export_single_tile_png(board, target)
     assert path.exists()
+
+
+def test_pack_indices_bit_depth_2_masks_to_two_bits() -> None:
+    assert _pack_indices([0, 1, 2, 3], 2) == b'\x1b'
+
+
+def test_pack_indices_bit_depth_4_masks_to_four_bits() -> None:
+    assert _pack_indices([0xF, 0x0], 4) == b'\xf0'
+    assert _pack_indices([0x1, 0xE], 4) == b'\x1e'
+    assert _pack_indices([0xF, 0xF, 0x0, 0x0], 4) == b'\xff\x00'
+
+
+def test_pack_indices_bit_depth_8_masks_to_eight_bits() -> None:
+    assert _pack_indices([0xFF], 8) == b'\xff'
+    assert _pack_indices([0x00, 0x80], 8) == b'\x00\x80'
+    assert _pack_indices([0xAA, 0x55], 8) == b'\xaa\x55'
 
 
 def test_export_is_indexed_2_bit_png(tmp_path) -> None:

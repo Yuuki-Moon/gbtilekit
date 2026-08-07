@@ -38,7 +38,7 @@ def _encode_plte(colors: tuple[tuple[int, int, int], ...]) -> bytes:
 
 def _pack_indices(indices: list[int], bit_depth: int) -> bytes:
     per_byte = 8 // bit_depth
-    mask = per_byte - 1
+    mask = (1 << bit_depth) - 1
     packed = bytearray()
     for start in range(0, len(indices), per_byte):
         byte = 0
