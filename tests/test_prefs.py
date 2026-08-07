@@ -21,6 +21,7 @@ def test_save_writes_expected_json(tmp_path) -> None:
         'last_project_path': None,
         'remember_last_project': True,
         'use_local_settings_file': False,
+        'font_size_preset': 'medium',
     }
 
 
@@ -64,6 +65,7 @@ def test_load_missing_file_creates_defaults(tmp_path) -> None:
             'last_project_path': None,
             'remember_last_project': False,
             'use_local_settings_file': False,
+            'font_size_preset': 'medium',
         }
 
 
@@ -97,6 +99,7 @@ def test_save_preserves_all_keys(tmp_path) -> None:
         'last_project_path': None,
         'remember_last_project': True,
         'use_local_settings_file': False,
+        'font_size_preset': 'medium',
     }
 
 
@@ -111,6 +114,7 @@ def test_save_over_corrupt_file_writes_all_keys(tmp_path) -> None:
         'last_project_path': None,
         'remember_last_project': True,
         'use_local_settings_file': False,
+        'font_size_preset': 'medium',
     }
 
 

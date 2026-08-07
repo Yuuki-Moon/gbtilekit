@@ -18,12 +18,14 @@ class AppPrefs:
         'last_project_path': None,
         'remember_last_project': False,
         'use_local_settings_file': False,
+        'font_size_preset': 'medium',
     }
 
     def __init__(self) -> None:
         self.last_project_path: str | None = None
         self.remember_last_project = False
         self.use_local_settings_file = False
+        self.font_size_preset = 'medium'
         self.path: Path = self._system_file()
         self._project_file: Path = self._system_file()
 
@@ -65,6 +67,9 @@ class AppPrefs:
                     self.remember_last_project = value
                 elif name == 'use_local_settings_file':
                     self.use_local_settings_file = value
+            elif name == 'font_size_preset' and isinstance(value, str):
+                if value in ('small', 'medium', 'large', 'xlarge'):
+                    self.font_size_preset = value
 
     def save(self) -> None:
         self.path.parent.mkdir(parents=True, exist_ok=True)

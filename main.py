@@ -23,6 +23,7 @@ TITLE = 'GBdk Designer'
 ICON = 'assets/icon.ico'
 
 FONT_FAMILY = 'Pixelify Sans'
+FONT_SIZES = {'small': '14px', 'medium': '16px', 'large': '18px', 'xlarge': '20px'}
 FONT_CSS = """
 @font-face {
     font-family: 'Pixelify Sans';
@@ -76,6 +77,7 @@ def index() -> None:
     ui.colors(primary='#4e2a3b', secondary='#7b6b5a', accent='#2e2e2c')
     ui.query('body').style('background-color: #c8c6b9')
     ui.query('body').style(f'font-family: {FONT_FAMILY}, monospace')
+    ui.query('body').style(f'font-size: {FONT_SIZES.get(prefs.font_size_preset, "16px")}')
     ui.query('body').style('letter-spacing: 0.03em')
     ui.add_head_html(f'<style>{FONT_CSS}</style>')
     ui.add_head_html(
@@ -131,27 +133,42 @@ def index() -> None:
             return
         activate_project(project, project.tilesets[0], Path(path))
 
+    def open_project_folder(folder: str) -> None:
+        candidates = sorted(Path(folder).glob('*.gbdk-designer.json'))
+        if not candidates:
+            ui.notify('No .gbdk-designer.json found in the selected folder', type='warning')
+            return
+        load_project_from_path(str(candidates[0]))
+
     async def open_project() -> None:
         if app.native.main_window is not None:
             import webview
-            result = await app.native.main_window.create_file_dialog(
-                dialog_type=webview.FileDialog.OPEN,
-                directory=str(Path.home()),
-            )
-            if result:
-                load_project_from_path(result[0])
-        else:
-            ui.run_javascript(f"document.getElementById('{file_picker.id}').click()")
+            try:
+                result = await app.native.main_window.create_file_dialog(
+                    dialog_type=webview.FileDialog.FOLDER,
+                    directory=str(Path.home()),
+                )
+                if result:
+                    open_project_folder(result[0])
+                    return
+            except Exception as error:
+                ui.notify(f'Native folder picker failed: {error}', type='warning')
+        ui.run_javascript(f"document.getElementById('{folder_picker.id}').click()")
 
-    async def on_file_picked() -> None:
+    async def on_folder_picked() -> None:
         path = await ui.run_javascript(
             f"""
-            const el = document.getElementById('{file_picker.id}');
-            return el.files.length > 0 ? el.files[0].path : '';
+            const el = document.getElementById('{folder_picker.id}');
+            if (el.files.length > 0 && el.files[0].path) {{
+                const fullPath = el.files[0].path;
+                const lastSep = fullPath.lastIndexOf('/');
+                return lastSep >= 0 ? fullPath.substring(0, lastSep) : fullPath;
+            }}
+            return '';
             """
         )
         if path:
-            load_project_from_path(path)
+            open_project_folder(path)
 
     with ui.header().classes('items-center justify-between bg-[#4e2a3b] text-white'):
         with ui.row().classes('items-center gap-4'):
@@ -159,19 +176,19 @@ def index() -> None:
                 .classes('text-white') \
                 .mark('settings-tab') \
                 .on('click', lambda: toggle_settings())
-            ui.label(TITLE).classes('text-lg font-bold')
+            ui.label(TITLE).classes('text-xl font-bold')
         with ui.row().classes('items-center gap-4'):
             project_label = ui.label(
                 app_state.project.name if app_state.project else 'No project'
-            ).classes('text-sm').mark('project-name-label')
+            ).classes('text-base').mark('project-name-label')
             tileset_label = ui.label(
                 app_state.current_tileset.name if app_state.current_tileset else ''
-            ).classes('text-sm').mark('tileset-name-label')
+            ).classes('text-base').mark('tileset-name-label')
             ui.button('New Project', on_click=lambda: open_new_project_dialog(on_project_created)) \
                 .mark('new-project-button')
-            file_picker = ui.element('input').props('type="file" accept=".gbdk-designer.json"') \
+            folder_picker = ui.element('input').props('type="file" webkitdirectory') \
                 .style('display: none') \
-                .on('change', on_file_picked)
+                .on('change', on_folder_picked)
             ui.button('Open Project', on_click=open_project).mark('open-project-button')
 
     with ui.column().classes('bg-[#d5d3c2]').style('display: none') as settings_view:

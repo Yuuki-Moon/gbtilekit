@@ -173,6 +173,14 @@ session.
 - **Painting palette untouched**: `DMG_GREEN` (the four tile shades) and the
   grid cell colors are unchanged; only the surrounding UI chrome (borders,
   ring, placeholder text, theme colors, header) moved to the shell palette.
+- **Open Project picks a folder**: the header **Open Project** button now
+  opens a native folder picker (pywebview `FileDialog.FOLDER` with try/except
+  fallback to the HTML `webkitdirectory` input) and auto-discovers the first
+  `.gbdk-designer.json` inside the selected directory.
+- **Font size picker**: the settings tab has a **Font size** dropdown
+  (Small/Medium/Large/Extra Large) that scales the body `font-size` from
+  14px to 20px. Preset stored in `AppPrefs.font_size_preset` and applied on
+  every page load. The pixel-art grid cells and thumbnails remain fixed-size.
 - **Accessibility item added to ROADMAP**: a future font-size / UI-scaling
   option.
 

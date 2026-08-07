@@ -133,7 +133,7 @@ def render() -> Callable[[], None]:
         if not files:
             with gallery:
                 message = 'Create or open a project from the header' if folder is None else 'No tiles yet'
-                ui.label(message).classes('text-sm text-[#7b6b5a]')
+                ui.label(message).classes('text-base text-[#7b6b5a]')
             return
         with gallery:
             with ui.grid(columns=4).style('gap: 4px'):
@@ -163,7 +163,7 @@ def render() -> Callable[[], None]:
                 ui.button('Delete').classes('flex-1').on_click(delete_tile)
             with ui.column().classes('w-full mt-4 gap-2 overflow-y-auto').style('max-height: 55vh') \
                     .mark('tiles-gallery') as gallery:
-                ui.label('Create or open a project from the header').classes('text-sm text-[#7b6b5a]')
+                ui.label('Create or open a project from the header').classes('text-base text-[#7b6b5a]')
         with ui.column():
             with ui.grid(columns=GRID_SIZE).style('gap: 0'):
                 for row in range(GRID_SIZE):
