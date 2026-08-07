@@ -4,6 +4,7 @@
 class AppState:
     def __init__(self) -> None:
         self.ready_to_operate = False
+        self.tiles_folder = ''
 
 
 app_state = AppState()

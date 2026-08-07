@@ -1,5 +1,7 @@
 """NiceGUI application entry point."""
 
+from collections.abc import Callable
+
 from nicegui import app, ui
 
 from components import main_tab, settings_tab, tile_tab
@@ -57,13 +59,19 @@ def index() -> None:
         ' .q-tab.disabled .q-tab__label, .q-tab.disabled .q-tab__icon { visibility: hidden; }'
         ' .q-btn { font-weight: bold; }</style>'
     )
+    tile_tab_refresh: Callable[[], None] | None = None
     with ui.tabs() as tabs:
         tab_settings = ui.tab(name='settings', label='', icon='settings').mark('settings-tab')
         tab_main = ui.tab('Project')
         tab_tile = ui.tab('Tile')
         if not app_state.ready_to_operate:
             tab_tile.disable()
-        tabs.on_value_change(lambda _: settings.save())
+    def on_tab_change() -> None:
+        settings.save()
+        if tabs.value == tab_tile.props['name'] and tile_tab_refresh is not None:
+            tile_tab_refresh()
+
+    tabs.on_value_change(lambda _: on_tab_change())
     with ui.tab_panels(tabs, value=tab_main):
         with ui.tab_panel(tab_settings).classes('bg-gray-200'):
             settings_tab.render()
@@ -75,7 +83,7 @@ def index() -> None:
 
             main_tab.render(on_do_something=make_ready)
         with ui.tab_panel(tab_tile).classes('bg-gray-200'):
-            tile_tab.render()
+            tile_tab_refresh = tile_tab.render()
 
 
 if __name__ in {'__main__', '__mp_main__'}:
