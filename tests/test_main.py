@@ -46,6 +46,11 @@ async def test_header_shows_new_project_button(user: User) -> None:
     await user.should_see(marker='new-project-button')
 
 
+async def test_header_shows_open_project_button(user: User) -> None:
+    await user.open('/')
+    await user.should_see(marker='open-project-button')
+
+
 async def test_header_shows_no_project_initially(user: User) -> None:
     await user.open('/')
     await user.should_see(marker='project-name-label')

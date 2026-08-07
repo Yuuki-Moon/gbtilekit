@@ -79,7 +79,7 @@ def index() -> None:
     )
     tile_tab_refresh: Callable[[], None] | None = None
 
-    def on_project_created(project: Project, tileset: Tileset, project_path: Path) -> None:
+    def activate_project(project: Project, tileset: Tileset, project_path: Path) -> None:
         app_state.make_ready(project, tileset)
         prefs.set_project_file(project_path)
         if prefs.remember_last_project:
@@ -90,6 +90,43 @@ def index() -> None:
         tabs.set_value(tab_tile)
         if tile_tab_refresh is not None:
             tile_tab_refresh()
+
+    def on_project_created(project: Project, tileset: Tileset, project_path: Path) -> None:
+        activate_project(project, tileset, project_path)
+
+    def load_project_from_path(path: str) -> None:
+        try:
+            project = Project.load(path)
+        except (OSError, ValueError) as error:
+            ui.notify(f'Could not open project: {error}', type='warning')
+            return
+        if not project.tilesets:
+            ui.notify('Project has no tilesets', type='warning')
+            return
+        activate_project(project, project.tilesets[0], Path(path))
+
+    async def open_project() -> None:
+        if app.native.main_window is not None:
+            import webview
+            result = await app.native.main_window.create_file_dialog(
+                dialog_type=webview.FileDialog.OPEN,
+                directory=str(Path.home()),
+                file_types=('GBDK Designer projects (*.gbdk-designer.json)',),
+            )
+            if result:
+                load_project_from_path(result[0])
+        else:
+            ui.run_javascript(f"document.getElementById('{file_picker.id}').click()")
+
+    async def on_file_picked() -> None:
+        path = await ui.run_javascript(
+            f"""
+            const el = document.getElementById('{file_picker.id}');
+            return el.files.length > 0 ? el.files[0].path : '';
+            """
+        )
+        if path:
+            load_project_from_path(path)
 
     with ui.header().classes('items-center justify-between bg-[#306230] text-white'):
         ui.label(TITLE).classes('text-lg font-bold')
@@ -102,6 +139,10 @@ def index() -> None:
             ).classes('text-sm').mark('tileset-name-label')
             ui.button('New Project', on_click=lambda: open_new_project_dialog(on_project_created)) \
                 .mark('new-project-button')
+            file_picker = ui.element('input').props('type="file" accept=".gbdk-designer.json"') \
+                .style('display: none') \
+                .on('change', on_file_picked)
+            ui.button('Open Project', on_click=open_project).mark('open-project-button')
 
     with ui.tabs() as tabs:
         tab_settings = ui.tab(name='settings', label='', icon='settings').mark('settings-tab')
