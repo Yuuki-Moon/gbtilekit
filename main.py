@@ -78,25 +78,28 @@ def index() -> None:
     ui.query('body').style(f'font-family: {FONT_FAMILY}, monospace')
     ui.query('body').style('letter-spacing: 0.03em')
     ui.add_head_html(f'<style>{FONT_CSS}</style>')
-    ui.add_head_html('<style>.q-btn { font-weight: bold; }</style>')
+    ui.add_head_html(
+        '<style>.q-tab.disabled .q-tab__label, .q-tab.disabled .q-tab__icon { visibility: hidden; }'
+        ' .q-btn { font-weight: bold; }</style>'
+    )
     tile_tab_refresh: Callable[[], None] | None = None
     show_settings = False
 
-    def show_tile_view() -> None:
+    def show_workspace() -> None:
         nonlocal show_settings
         show_settings = False
         settings_view.style('display: none')
-        tile_view.style('display: block')
+        tabs_container.style('display: block')
 
     def show_settings_view() -> None:
         nonlocal show_settings
         show_settings = True
-        tile_view.style('display: none')
+        tabs_container.style('display: none')
         settings_view.style('display: block')
 
     def toggle_settings() -> None:
         if show_settings:
-            show_tile_view()
+            show_workspace()
         else:
             show_settings_view()
         prefs.save()
@@ -108,7 +111,9 @@ def index() -> None:
             prefs.last_project_path = str(project_path)
         project_label.set_text(project.name)
         tileset_label.set_text(tileset.name)
-        show_tile_view()
+        show_workspace()
+        tab_tile.enable()
+        tabs.set_value(tab_tile)
         if tile_tab_refresh is not None:
             tile_tab_refresh()
 
@@ -171,8 +176,31 @@ def index() -> None:
 
     with ui.column().classes('bg-gray-200').style('display: none') as settings_view:
         settings_tab.render()
-    with ui.column().classes('bg-gray-200') as tile_view:
-        tile_tab_refresh = tile_tab.render()
+
+    with ui.column() as tabs_container:
+        with ui.tabs() as tabs:
+            default_tab = ui.tab('Default').disable()
+            tab_tile = ui.tab('Tile')
+            if not app_state.ready_to_operate:
+                tab_tile.disable()
+
+        def on_tab_change() -> None:
+            prefs.save()
+            if tabs.value == tab_tile.props['name'] and tile_tab_refresh is not None:
+                tile_tab_refresh()
+
+        tabs.on_value_change(lambda _: on_tab_change())
+        with ui.tab_panels(tabs, value=default_tab):
+            with ui.tab_panel(default_tab).classes('bg-gray-200'):
+                pass
+            with ui.tab_panel(tab_tile).classes('bg-gray-200'):
+                tile_tab_refresh = tile_tab.render()
+
+    if app_state.ready_to_operate:
+        tab_tile.enable()
+        tabs.set_value(tab_tile)
+        if tile_tab_refresh is not None:
+            tile_tab_refresh()
 
     for message in notifications:
         ui.notify(message, type='warning')

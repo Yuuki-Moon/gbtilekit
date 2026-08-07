@@ -64,26 +64,32 @@ def open_new_project_dialog(on_created: Callable[[Project, Tileset, Path], None]
             async def browse() -> None:
                 if app.native.main_window is not None:
                     import webview
-                    result = await app.native.main_window.create_file_dialog(
-                        dialog_type=webview.FileDialog.FOLDER,
-                        directory=location_input.value or str(Path.home()),
-                    )
-                    if result:
-                        location_input.value = result[0]
-                else:
-                    ui.run_javascript(f"document.getElementById('{picker.id}').click()")
+                    try:
+                        result = await app.native.main_window.create_file_dialog(
+                            dialog_type=webview.FileDialog.FOLDER,
+                            directory=location_input.value or str(Path.home()),
+                        )
+                        if result:
+                            location_input.value = result[0]
+                            return
+                    except Exception as error:
+                        ui.notify(f'Native folder picker failed: {error}', type='warning')
+                ui.run_javascript(f"document.getElementById('{picker.id}').click()")
 
             async def on_picker_change() -> None:
-                name = await ui.run_javascript(
+                path = await ui.run_javascript(
                     f"""
                     const el = document.getElementById('{picker.id}');
-                    return el.files.length > 0
-                        ? el.files[0].webkitRelativePath.split('/')[0]
-                        : '';
+                    if (el.files.length > 0 && el.files[0].path) {{
+                        const fullPath = el.files[0].path;
+                        const lastSep = fullPath.lastIndexOf('/');
+                        return lastSep >= 0 ? fullPath.substring(0, lastSep) : fullPath;
+                    }}
+                    return '';
                     """
                 )
-                if name:
-                    location_input.value = str((Path.cwd() / name).resolve())
+                if path:
+                    location_input.value = path
 
             ui.button('Browse', on_click=browse)
             picker.on('change', on_picker_change)

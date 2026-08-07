@@ -53,6 +53,6 @@ refactor plan. Future-feature reservations and known issues live in
 ```
 
 Use the header bar to **New Project** or **Open Project**. Once a project is
-active, the tile editor lets you paint 8×8 DMG tiles. Prefs (including
+active, the **Tile** tab lets you paint 8×8 DMG tiles. Prefs (including
 "Remember last project" and "Local settings file") are under the settings gear
 icon in the header.

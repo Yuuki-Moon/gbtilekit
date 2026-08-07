@@ -126,8 +126,9 @@ via `addopts = '-p nicegui.testing.user_plugin'`).
 The New Project wizard lives in `views/new_project_dialog.py` and is opened
 from the header bar. The legacy "Project" tab and folder picker were removed
 in Session 4. Session 5 added the Open Project button, restore-last-project on
-startup, tile deletion, and the `--open-settings` CLI flag. Session 5.2 removed
-the tab bar: the tile editor is the default workspace and settings live behind
+startup, tile deletion, and the `--open-settings` CLI flag. The workspace uses
+a tab bar with a disabled, blank **Default** tab (selected when no project is
+active) and a **Tile** tab that enables with a project; settings live behind
 the header gear icon.
 
 The repository uses a **flat layout**: `components/`, `logic/`, `views/`,
@@ -161,6 +162,32 @@ root. There is no `gbtilekit/` source package wrapper; the pip package name is
 
 Append a new dated entry each time you change a decision made in an earlier
 session.
+
+### 2026-08-07 — Workspace views (Session 5.3)
+
+- **Default tab restored**. The workspace again uses `ui.tabs`/`ui.tab_panels`
+  with a disabled, blank **Default** tab selected by default and a **Tile** tab
+  that is disabled until a project is active. Nothing work-related is open by
+  default; settings live behind the header gear icon. The gear toggles `display`
+  between the whole tab container and the pre-rendered settings column;
+  `prefs.save()` runs on each toggle. On project activate/restore the Tile tab
+  is enabled, selected, and shown.
+- **Directory picker hardened**. The New Project **Browse** button wraps the
+  pywebview `create_file_dialog(FOLDER)` call in a try/except and falls back to
+  the hidden HTML `webkitdirectory` input on failure. The fallback extracts the
+  parent directory from `files[0].path` (Chromium API) instead of the broken
+  `webkitRelativePath.split('/')[0]` filename join.
+- **Open Project uses no file filter**: pywebview's `parse_file_type` regex
+  rejects `*.gbdk-designer.json` (hyphen is not a `\w` char), which crashed the
+  native dialog. The `file_types` argument is dropped; invalid picks are
+  rejected by `load_project_from_path`.
+- **New auto-selects**: creating a tile via the tile editor's **New** button now
+  loads it into the editor and selects it in the gallery.
+- **Pixel-art thumbnails**: gallery `ui.image` previews get
+  `image-rendering: pixelated` so tiles upscale by integer factor without
+  smoothing.
+- **Tests**: the tile panel stays in the DOM via `tab_panels` keep-alive, so
+  `should_see` assertions pass regardless of the active tab.
 
 ### 2026-08-07 — Workspace views (Session 5.2)
 
