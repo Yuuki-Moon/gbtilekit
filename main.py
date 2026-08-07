@@ -65,6 +65,7 @@ def index() -> None:
 
     def on_project_created(project: Project, tileset: Tileset, project_path: Path) -> None:
         app_state.make_ready(project, tileset)
+        prefs.set_project_file(project_path)
         if prefs.remember_last_project:
             prefs.last_project_path = str(project_path)
         project_label.set_text(project.name)
