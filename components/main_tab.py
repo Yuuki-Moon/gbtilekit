@@ -5,11 +5,10 @@ from pathlib import Path
 
 from nicegui import app, ui
 
-from logic import do_something
 from logic.state import app_state
 
 
-def render(on_do_something: Callable[[], None] = do_something) -> None:
+def render(on_do_something: Callable[[], None]) -> None:
     ui.button('New Project', on_click=on_do_something)
 
     with ui.column().classes('mt-6 gap-2 w-full'):

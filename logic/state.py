@@ -6,5 +6,8 @@ class AppState:
         self.ready_to_operate = False
         self.tiles_folder = ''
 
+    def make_ready(self) -> None:
+        self.ready_to_operate = True
+
 
 app_state = AppState()

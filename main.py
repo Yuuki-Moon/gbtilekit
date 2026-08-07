@@ -6,7 +6,6 @@ from nicegui import app, ui
 
 from components import main_tab, settings_tab, tile_tab
 from logic import on_shutdown, on_startup
-from logic.actions import do_something
 from logic.settings import settings
 from logic.state import app_state
 
@@ -78,7 +77,7 @@ def index() -> None:
         with ui.tab_panel(tab_main).classes('bg-gray-200'):
 
             def make_ready() -> None:
-                do_something()
+                app_state.make_ready()
                 tab_tile.enable()
 
             main_tab.render(on_do_something=make_ready)
