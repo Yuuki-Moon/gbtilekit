@@ -80,7 +80,7 @@ def render() -> Callable[[], None]:
 
     def new_tile() -> None:
         if not app_state.tiles_dir:
-            ui.notify('Choose a tiles folder in the Project tab first', type='warning')
+            ui.notify('Create or open a project from the header first', type='warning')
             return
         path = export_blank_single_tile(app_state.tiles_dir)
         ui.notify(f'Created blank single tile {path.name} to {path.parent}')
@@ -132,7 +132,7 @@ def render() -> Callable[[], None]:
         gallery.clear()
         if not files:
             with gallery:
-                message = 'Select a tiles folder in the Project tab' if folder is None else 'No tiles yet'
+                message = 'Create or open a project from the header' if folder is None else 'No tiles yet'
                 ui.label(message).classes('text-sm text-gray-500')
             return
         with gallery:
