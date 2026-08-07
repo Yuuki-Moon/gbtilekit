@@ -154,6 +154,20 @@ async def test_thumbnails_have_cache_busting_prop(user: User, tmp_path: Path) ->
     assert all(element._props.get('t') is not None for element in images)
 
 
+async def test_delete_button_removes_selected_tile(user: User, tmp_path: Path) -> None:
+    _set_test_project(tmp_path)
+    export_blank_single_tile(tmp_path)
+    export_blank_single_tile(tmp_path)
+    await user.open('/')
+    user.find('Tile').click()
+    await user.should_see(marker='selected-tile')
+    user.find('Delete').click()
+    assert not (tmp_path / 'tile_1.png').exists()
+    assert (tmp_path / 'tile_2.png').exists()
+    images = user.find(kind=ui.image).elements
+    assert len(images) == 1
+
+
 async def test_paint_saves_to_selected_file(user: User, tmp_path: Path) -> None:
     _set_test_project(tmp_path)
     export_blank_single_tile(tmp_path)

@@ -1,8 +1,11 @@
 import zlib
 
+import pytest
+
 from logic.png_codec import GRAY_EXPORT_COLORS, load_tile_png
 from logic.tile import Tile
 from logic.tile_files import (
+    delete_single_tile_png,
     ensure_tiles,
     export_blank_single_tile,
     export_single_tile_png,
@@ -205,3 +208,20 @@ def test_write_single_tile_round_trip(tmp_path) -> None:
     board.paint(7, 7, 1)
     path = write_single_tile_png(board, tmp_path / 'tile_1.png')
     assert load_tile_png(path) == board.pixels
+
+
+def test_delete_single_tile_png_removes_file(tmp_path) -> None:
+    path = tmp_path / 'tile_1.png'
+    path.write_bytes(b'png')
+    delete_single_tile_png(path)
+    assert not path.exists()
+
+
+def test_delete_single_tile_png_missing_file(tmp_path) -> None:
+    with pytest.raises(ValueError, match='File does not exist'):
+        delete_single_tile_png(tmp_path / 'missing.png')
+
+
+def test_delete_single_tile_png_directory(tmp_path) -> None:
+    with pytest.raises(ValueError, match='Not a file'):
+        delete_single_tile_png(tmp_path)

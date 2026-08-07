@@ -8,7 +8,12 @@ from nicegui import ui
 from logic.png_codec import load_tile_png
 from logic.state import app_state
 from logic.tile import Tile
-from logic.tile_files import ensure_tiles, export_blank_single_tile, write_single_tile_png
+from logic.tile_files import (
+    delete_single_tile_png,
+    ensure_tiles,
+    export_blank_single_tile,
+    write_single_tile_png,
+)
 
 DMG_GREEN = ('#9bbc0f', '#6e8a08', '#306230', '#0f380f')
 SELECTED_CLASSES = 'ring-2 ring-[#0f380f]'
@@ -81,6 +86,19 @@ def render() -> Callable[[], None]:
         ui.notify(f'Created blank single tile {path.name} to {path.parent}')
         refresh(force=True)
 
+    def delete_tile() -> None:
+        nonlocal selected_path
+        if selected_path is None:
+            ui.notify('No tile selected', type='warning')
+            return
+        try:
+            delete_single_tile_png(selected_path)
+        except (OSError, ValueError) as error:
+            ui.notify(str(error), type='warning')
+            return
+        selected_path = None
+        refresh(force=True)
+
     def apply_to_board(grid: list[list[int]]) -> None:
         for row in range(GRID_SIZE):
             for col in range(GRID_SIZE):
@@ -141,7 +159,7 @@ def render() -> Callable[[], None]:
         with ui.column().classes('flex-1 pr-4 border-r-2 border-[#306230]'):
             with ui.row(wrap=False).classes('w-full gap-2'):
                 ui.button('New').classes('flex-1').on_click(new_tile)
-                ui.button('Delete').classes('flex-1')
+                ui.button('Delete').classes('flex-1').on_click(delete_tile)
             with ui.column().classes('w-full mt-4 gap-2 overflow-y-auto').style('max-height: 55vh') \
                     .mark('tiles-gallery') as gallery:
                 ui.label('Select a tiles folder in the Project tab').classes('text-sm text-gray-500')

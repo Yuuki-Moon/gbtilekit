@@ -46,6 +46,15 @@ def ensure_tiles(output_location: Path | str) -> list[Path]:
     return files
 
 
+def delete_single_tile_png(path: Path | str) -> None:
+    path = Path(path)
+    if not path.exists():
+        raise ValueError(f'File does not exist: {path}')
+    if not path.is_file():
+        raise ValueError(f'Not a file: {path}')
+    path.unlink()
+
+
 def list_tiles(output_location: Path | str) -> list[Path]:
     folder = Path(output_location)
     if not folder.is_dir():
