@@ -25,7 +25,7 @@ dev = [
 
 [tool.setuptools]
 py-modules = ['main']
-packages = ['components', 'logic']
+packages = ['components', 'logic', 'views']
 
 [tool.ruff]
 target-version = 'py310'
