@@ -62,15 +62,10 @@ reportUnknownParameterType = 'none'
 reportMissingParameterType = 'none'
 reportMissingTypeArgument = 'none'
 reportUnusedImport = 'none'
-# Settings uses setattr-based attr population; opaque to the type checker.
-# Removed in Session 2 when Settings becomes a dataclass; tighten back to
-# 'error' at that point.
-reportAttributeAccessIssue = 'none'
+reportAttributeAccessIssue = 'error'
 # Baseline: existing code passes NiceGUI event-arg-shaped lambdas into
-# typed function params, has untyped Settings returns, and uses
-# bytearray-as-bytes in the PNG codec. All touched (and tightened to
-# 'error') in Sessions 2-4 rewrites. Re-enable per-module as the refactor
-# lands.
+# typed function params and uses bytearray-as-bytes in the PNG codec.
+# Touched (and tightened to 'error') in Sessions 2-4 rewrites.
 reportArgumentType = 'none'
 reportReturnType = 'none'
 reportInvalidTypeForm = 'none'

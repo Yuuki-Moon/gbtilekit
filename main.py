@@ -6,7 +6,7 @@ from nicegui import app, ui
 
 from components import main_tab, settings_tab, tile_tab
 from logic import on_shutdown, on_startup
-from logic.settings import settings
+from logic.prefs import prefs
 from logic.state import app_state
 
 # Icon location: path is relative to the working directory (project root),
@@ -66,7 +66,7 @@ def index() -> None:
         if not app_state.ready_to_operate:
             tab_tile.disable()
     def on_tab_change() -> None:
-        settings.save()
+        prefs.save()
         if tabs.value == tab_tile.props['name'] and tile_tab_refresh is not None:
             tile_tab_refresh()
 

@@ -5,7 +5,7 @@ from nicegui.elements.grid import Grid
 from nicegui.testing import User
 
 from logic.png_codec import load_tile_png
-from logic.settings import settings
+from logic.prefs import prefs
 from logic.state import app_state
 from logic.tile_files import export_blank_single_tile
 
@@ -149,30 +149,30 @@ async def test_clear_saves_cleared_board(user: User, tmp_path) -> None:
 
 
 async def test_remember_last_project_saved_on_tab_change(user: User) -> None:
-    settings.remember_last_project = False
+    prefs.remember_last_project = False
     await user.open('/')
     user.find(marker='settings-tab').click()
     user.find(marker='remember-last-project-switch').click()
     user.find('Project').click()
-    with open(settings.path, encoding='utf-8') as file:
+    with open(prefs.path, encoding='utf-8') as file:
         data = json.load(file)
     assert data['remember_last_project'] is True
 
 
 async def test_settings_general_toggle_switches_location(user: User, tmp_path) -> None:
-    settings.project_file = tmp_path / 'settings.json'
-    settings.system_file = lambda: tmp_path / 'settings-system.json'
-    settings.system_file().parent.mkdir(parents=True, exist_ok=True)
-    settings.path = settings.system_file()
-    settings.use_local_settings_file = False
-    settings.system_file().write_text(
+    prefs._project_file = tmp_path / 'prefs.json'
+    prefs._system_file = lambda: tmp_path / 'prefs-system.json'  # noqa: B028
+    prefs._system_file().parent.mkdir(parents=True, exist_ok=True)
+    prefs.path = prefs._system_file()
+    prefs.use_local_settings_file = False
+    prefs._system_file().write_text(
         json.dumps({'use_local_settings_file': False}),
         encoding='utf-8',
     )
     await user.open('/')
     user.find(marker='settings-tab').click()
     user.find(marker='local-location-switch').click()
-    assert settings.use_local_settings_file is True
-    assert settings.path == settings.project_file
-    assert settings.project_file.exists()
-    assert not settings.system_file().exists()
+    assert prefs.use_local_settings_file is True
+    assert prefs.path == prefs._project_file
+    assert prefs._project_file.exists()
+    assert not prefs._system_file().exists()

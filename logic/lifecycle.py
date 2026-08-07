@@ -1,13 +1,13 @@
 """App startup and shutdown lifecycle."""
 
-from logic.settings import settings
+from logic.prefs import prefs
 
 
 def on_startup() -> None:
-    """Load user settings from disk."""
-    settings.load()
+    """Load user prefs from disk."""
+    prefs.load()
 
 
 def on_shutdown() -> None:
-    """Persist user settings to disk."""
-    settings.save()
+    """Persist user prefs to disk."""
+    prefs.save()
