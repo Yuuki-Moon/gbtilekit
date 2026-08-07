@@ -35,7 +35,7 @@ def create_project(
     return project, tileset, project_path
 
 
-def open_new_project_dialog(on_created: Callable[[Project, Tileset], None]) -> None:
+def open_new_project_dialog(on_created: Callable[[Project, Tileset, Path], None]) -> None:
     """Open a dialog to create a new project and its first tileset.
 
     The project file is saved as ``<location>/<project-name>.gbdk-designer.json``.
@@ -43,8 +43,8 @@ def open_new_project_dialog(on_created: Callable[[Project, Tileset], None]) -> N
     ``<location>/graphics/<tileset-name>/``.
 
     Args:
-        on_created: Callback invoked with the new project and tileset after
-            the project file has been saved.
+        on_created: Callback invoked with the new project, tileset, and the path
+            the project file was saved to.
     """
     with ui.dialog() as dialog, ui.card().classes('w-96'):
         ui.label('New Project').classes('text-xl font-bold')
@@ -101,8 +101,10 @@ def open_new_project_dialog(on_created: Callable[[Project, Tileset], None]) -> N
             if not tileset_name:
                 ui.notify('Tileset name is required', type='warning')
                 return
-            project, tileset, _path = create_project(project_name, tileset_name, project_location)
-            on_created(project, tileset)
+            project, tileset, project_path = create_project(
+                project_name, tileset_name, project_location
+            )
+            on_created(project, tileset, project_path)
             dialog.close()
 
         with ui.row().classes('w-full justify-end gap-2 mt-2'):

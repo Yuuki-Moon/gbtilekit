@@ -1,20 +1,22 @@
 """NiceGUI application entry point."""
 
 from collections.abc import Callable
+from pathlib import Path
 
 from nicegui import app, ui
 
-from components import main_tab, settings_tab, tile_tab
+from components import settings_tab, tile_tab
 from logic import on_shutdown, on_startup
 from logic.prefs import prefs
 from logic.project import Project, Tileset
 from logic.state import app_state
+from views.new_project_dialog import open_new_project_dialog
 
 # Icon location: path is relative to the working directory (project root),
 # e.g. 'assets/icon.ico' = <project>/assets/icon.ico.
 # Format: a single .ico works for the web favicon, the native window icon on
 # Linux (Qt backend), and is required for the native window icon on Windows.
-TITLE = 'Hello World'
+TITLE = 'GBdk Designer'
 ICON = 'assets/icon.ico'
 
 FONT_FAMILY = 'Pixelify Sans'
@@ -60,28 +62,45 @@ def index() -> None:
         ' .q-btn { font-weight: bold; }</style>'
     )
     tile_tab_refresh: Callable[[], None] | None = None
+
+    def on_project_created(project: Project, tileset: Tileset, project_path: Path) -> None:
+        app_state.make_ready(project, tileset)
+        if prefs.remember_last_project:
+            prefs.last_project_path = str(project_path)
+        project_label.set_text(project.name)
+        tileset_label.set_text(tileset.name)
+        tab_tile.enable()
+        tabs.set_value(tab_tile)
+        if tile_tab_refresh is not None:
+            tile_tab_refresh()
+
+    with ui.header().classes('items-center justify-between bg-[#306230] text-white'):
+        ui.label(TITLE).classes('text-lg font-bold')
+        with ui.row().classes('items-center gap-4'):
+            project_label = ui.label(
+                app_state.project.name if app_state.project else 'No project'
+            ).classes('text-sm').mark('project-name-label')
+            tileset_label = ui.label(
+                app_state.current_tileset.name if app_state.current_tileset else ''
+            ).classes('text-sm').mark('tileset-name-label')
+            ui.button('New Project', on_click=lambda: open_new_project_dialog(on_project_created)) \
+                .mark('new-project-button')
+
     with ui.tabs() as tabs:
         tab_settings = ui.tab(name='settings', label='', icon='settings').mark('settings-tab')
-        tab_main = ui.tab('Project')
         tab_tile = ui.tab('Tile')
         if not app_state.ready_to_operate:
             tab_tile.disable()
+
     def on_tab_change() -> None:
         prefs.save()
         if tabs.value == tab_tile.props['name'] and tile_tab_refresh is not None:
             tile_tab_refresh()
 
     tabs.on_value_change(lambda _: on_tab_change())
-    with ui.tab_panels(tabs, value=tab_main):
+    with ui.tab_panels(tabs, value=tab_settings):
         with ui.tab_panel(tab_settings).classes('bg-gray-200'):
             settings_tab.render()
-        with ui.tab_panel(tab_main).classes('bg-gray-200'):
-
-            def make_ready(project: Project, tileset: Tileset) -> None:
-                app_state.make_ready(project, tileset)
-                tab_tile.enable()
-
-            main_tab.render(on_do_something=make_ready)
         with ui.tab_panel(tab_tile).classes('bg-gray-200'):
             tile_tab_refresh = tile_tab.render()
 

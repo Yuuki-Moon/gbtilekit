@@ -36,15 +36,41 @@ def release_mouse(user: User) -> None:
                 events.handle_event(listener.handler, args)
 
 
-async def test_project_tab_shows_new_project_button(user: User) -> None:
+async def test_header_shows_app_title(user: User) -> None:
     await user.open('/')
+    await user.should_see('GBdk Designer')
+
+
+async def test_header_shows_new_project_button(user: User) -> None:
+    await user.open('/')
+    await user.should_see(marker='new-project-button')
+
+
+async def test_header_shows_no_project_initially(user: User) -> None:
+    await user.open('/')
+    await user.should_see(marker='project-name-label')
+    await user.should_see('No project')
+
+
+async def test_header_shows_project_name_when_ready(user: User, tmp_path: Path) -> None:
+    _set_test_project(tmp_path)
+    await user.open('/')
+    await user.should_see('Test')
+    await user.should_see('tiles')
+
+
+async def test_new_project_wizard_updates_header(user: User, tmp_path: Path) -> None:
+    project_location = tmp_path / 'projects'
+    project_location.mkdir(parents=True, exist_ok=True)
+    await user.open('/')
+    user.find(marker='new-project-button').click()
     await user.should_see('New Project')
-
-
-async def test_project_tab_shows_tiles_folder_picker(user: User) -> None:
-    await user.open('/')
-    await user.should_see(marker='tiles-folder-input')
-    await user.should_see(marker='tiles-folder-browse')
+    user.find(marker='project-name-input').type('My Game')
+    user.find(marker='tileset-name-input').type('bg')
+    user.find(marker='project-location-input').type(str(project_location))
+    user.find(marker='create-project-button').click()
+    await user.should_see('My Game')
+    await user.should_see('bg')
 
 
 async def test_tile_tab(user: User) -> None:
@@ -154,12 +180,13 @@ async def test_clear_saves_cleared_board(user: User, tmp_path: Path) -> None:
     assert load_tile_png(tmp_path / 'tile_1.png') == [[0] * 8 for _ in range(8)]
 
 
-async def test_remember_last_project_saved_on_tab_change(user: User) -> None:
+async def test_remember_last_project_saved_on_tab_change(user: User, tmp_path: Path) -> None:
+    _set_test_project(tmp_path)
     prefs.remember_last_project = False
     await user.open('/')
     user.find(marker='settings-tab').click()
     user.find(marker='remember-last-project-switch').click()
-    user.find('Project').click()
+    user.find('Tile').click()
     with open(prefs.path, encoding='utf-8') as file:
         data = json.load(file)
     assert data['remember_last_project'] is True
