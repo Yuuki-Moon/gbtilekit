@@ -5,7 +5,7 @@ build-backend = 'setuptools.build_meta'
 [project]
 name = 'pythongui'
 version = '0.1.0'
-description = 'A minimal NiceGUI application boilerplate.'
+description = 'GBDK Designer — a desktop tool for designing Game Boy graphics for GBDK projects.'
 readme = 'README.md'
 requires-python = '>=3.10'
 dependencies = [
