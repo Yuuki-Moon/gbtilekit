@@ -13,4 +13,3 @@ tests/tile_*.png
 # NiceGUI ships its own llms.md doc inside the package; delete and ignore the
 # vendored copy so it does not drift out of sync with the installed version.
 llm.txt
-pyright-baseline.txt

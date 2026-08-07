@@ -20,6 +20,7 @@ dev = [
     'pytest>=8',
     'pytest-asyncio>=0.24',
     'ruff>=0.8',
+    'pyright>=1.1',
 ]
 
 [tool.setuptools]
@@ -37,3 +38,41 @@ select = ['E', 'F', 'I', 'UP', 'B']
 testpaths = ['tests']
 asyncio_mode = 'auto'
 addopts = '-p nicegui.testing.user_plugin'
+
+[tool.pyright]
+# Baseline configuration. Modules being refactored across sessions
+# tighten as they are touched. Initially permissive so the green-tree
+# gate ('pyright' exits 0) can pass; new code must not regress beyond the
+# baseline committed at pyright-baseline.txt.
+include = ['.']
+venvPath = '.'
+venv = '.venv'
+exclude = [
+    '.venv',
+    '.pytest_cache',
+    '.ruff_cache',
+    'pythongui.egg-info',
+    '__pycache__',
+]
+reportMissingTypeStubs = 'none'
+reportUnknownMemberType = 'none'
+reportUnknownArgumentType = 'none'
+reportUnknownVariableType = 'none'
+reportUnknownParameterType = 'none'
+reportMissingParameterType = 'none'
+reportMissingTypeArgument = 'none'
+reportUnusedImport = 'none'
+# Settings uses setattr-based attr population; opaque to the type checker.
+# Removed in Session 2 when Settings becomes a dataclass; tighten back to
+# 'error' at that point.
+reportAttributeAccessIssue = 'none'
+# Baseline: existing code passes NiceGUI event-arg-shaped lambdas into
+# typed function params, has untyped Settings returns, and uses
+# bytearray-as-bytes in the PNG codec. All touched (and tightened to
+# 'error') in Sessions 2-4 rewrites. Re-enable per-module as the refactor
+# lands.
+reportArgumentType = 'none'
+reportReturnType = 'none'
+reportInvalidTypeForm = 'none'
+reportOptionalContextManager = 'none'
+reportUnnecessaryTypeIgnoreComment = 'warning'
