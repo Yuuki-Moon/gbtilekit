@@ -51,10 +51,10 @@ Game Boy hardware worth knowing:
 | **Sprite**          | An OBJ tile pattern (future).                                  | `Sprite`                   |
 | **Metasprite**      | A composed sprite (multiple OBJ placements) (future).          | `Metasprite`               |
 | **Shade**           | DMG shade 0–3. `BLANK_SHADE = 0` is the lightest (eraser).      | `Literal[0, 1, 2, 3]`      |
-| **DisplayTheme**    | Cosmetic RGB mapping for the 4 DMG shades.                    | `DisplayTheme`             |
+| **DisplayTheme**    | Cosmetic RGB mapping for the 4 DMG shades (future, reserved).  | `DisplayTheme`             |
 | **GBPalette**       | Real GBC 4-color palette (future).                             | `GBPalette`                |
-| **Tileset kind**    | `"background"` vs `"object"` (future).                          | `TilesetKind`              |
-| **Display theme value** | `"dmg-green"` or `"grayscale"` literals.                  | `str` literal              |
+| **Tileset kind**    | `"background"` vs `"object"` (future, reserved).                | `TilesetKind`              |
+| **Display theme value** | `"dmg-green"` or `"grayscale"` literals (future).       | `str` literal              |
 | **App prefs**       | Tool-level user preferences (last project, defaults).         | `AppPrefs`                 |
 | **Tiles dir**       | Folder of PNG tiles for one tileset.                           | `Tileset.png_dir`          |
 
@@ -116,7 +116,7 @@ gbtilekit/
 ```bash
 .venv/bin/ruff check .    # lint
 .venv/bin/pyright         # type check (installed in Session 0.3)
-.venv/bin/pytest          # ~96 unit + UI tests, ~1.2s wall
+.venv/bin/pytest          # ~98 unit + UI tests, ~1.2s wall
 ```
 
 All three must pass at every commit. `native=True` UI tests run headless via
@@ -127,6 +127,11 @@ The New Project wizard lives in `views/new_project_dialog.py` and is opened
 from the header bar. The legacy "Project" tab and folder picker were removed
 in Session 4. Session 5 added the Open Project button, restore-last-project on
 startup, tile deletion, and the `--open-settings` CLI flag.
+
+The repository uses a **flat layout**: `components/`, `logic/`, `views/`,
+`tests/`, `docs/`, `main.py`, `pyproject.toml`, etc. all live at the workspace
+root. There is no `gbtilekit/` source package wrapper; the pip package name is
+`gbtilekit` for metadata only.
 
 ## Workflow rules
 
@@ -154,6 +159,24 @@ startup, tile deletion, and the `--open-settings` CLI flag.
 
 Append a new dated entry each time you change a decision made in an earlier
 session.
+
+### 2026-08-07 — Housekeeping (Session 5.1)
+
+- **Local prefs file location fixed**: `AppPrefs.set_project_file()` now stores
+  the local prefs file as `prefs.json` next to the project file, not as the
+  project file itself. Wired on New Project, Open Project, and restore-on-startup.
+- **`ui.run(reload=False)`**: uvicorn file-watcher disabled for the native
+  desktop build.
+- **Stale "Project tab" string removed**: the missed occurrence at
+  `tile_tab.py:165` is now fixed.
+- **Dead `# noqa` directives removed**: `S607` (not enabled) and `B028`
+  (misapplied) comments deleted.
+- **Restore-failure notification**: a missing or corrupt last project now shows
+  a warning toast instead of failing silently.
+- **Vocabulary drift accepted**: the editor code uses `color`/`FIRST_COLOR`/
+  `selected_color_index` for DMG shades while AGENTS.md reserves `Shade`/
+  `BLANK_SHADE`. This is documented as a known, low-priority inconsistency to
+  be aligned in a future vocabulary pass.
 
 ### 2026-08-07 — Session 5 completion
 
@@ -191,8 +214,9 @@ session.
 - **No tab placeholder commits**. Future tabs (Tilemaps, Sprites, Palettes)
   added only when they ship. Document reservations in `docs/ROADMAP.md`.
 - **Wizard for New Project** (multi-field dialog) instead of OS file dialog.
-- **Header bar** ships in this PR (replaces the "Project" tab; eliminates
-  the `ready_to_operate` gate UX).
+- **Header bar** ships in this PR (replaces the "Project" tab; restructures
+  the `ready_to_operate` gate into a disabled "Tile" tab until a project is
+  active).
 - **Type checker**: pyright added in Session 0.3; strict per touched module.
 - **Spelling**: American English in code (`GRAY_THEME`); UI labels are
   free-form.
