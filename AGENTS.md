@@ -163,6 +163,19 @@ root. There is no `gbtilekit/` source package wrapper; the pip package name is
 Append a new dated entry each time you change a decision made in an earlier
 session.
 
+### 2026-08-07 — DMG shell theme (Session 5.4)
+
+- **UI chrome uses physical DMG-01 shell colors**: body background is the
+  console's warm beige `#c8c6b9`, the header and primary accent are the dark
+  maroon of the D-pad/A-B buttons `#4e2a3b`, the screen-bezel dark gray
+  `#2e2e2c` is the accent, and `#7b6b5a` is the warm secondary. Tab panels and
+  the settings view use the lighter shell tone `#d5d3c2`.
+- **Painting palette untouched**: `DMG_GREEN` (the four tile shades) and the
+  grid cell colors are unchanged; only the surrounding UI chrome (borders,
+  ring, placeholder text, theme colors, header) moved to the shell palette.
+- **Accessibility item added to ROADMAP**: a future font-size / UI-scaling
+  option.
+
 ### 2026-08-07 — Workspace views (Session 5.3)
 
 - **Default tab restored**. The workspace again uses `ui.tabs`/`ui.tab_panels`

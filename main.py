@@ -73,8 +73,8 @@ def _restore_last_project() -> list[str]:
 @ui.page('/')
 def index() -> None:
     notifications = _restore_last_project()
-    ui.colors(primary='#306230', secondary='#8bac0f', accent='#0f380f')
-    ui.query('body').style('background-color: #d6d0c4')
+    ui.colors(primary='#4e2a3b', secondary='#7b6b5a', accent='#2e2e2c')
+    ui.query('body').style('background-color: #c8c6b9')
     ui.query('body').style(f'font-family: {FONT_FAMILY}, monospace')
     ui.query('body').style('letter-spacing: 0.03em')
     ui.add_head_html(f'<style>{FONT_CSS}</style>')
@@ -153,7 +153,7 @@ def index() -> None:
         if path:
             load_project_from_path(path)
 
-    with ui.header().classes('items-center justify-between bg-[#306230] text-white'):
+    with ui.header().classes('items-center justify-between bg-[#4e2a3b] text-white'):
         with ui.row().classes('items-center gap-4'):
             ui.button(icon='settings').props('flat round color=white') \
                 .classes('text-white') \
@@ -174,7 +174,7 @@ def index() -> None:
                 .on('change', on_file_picked)
             ui.button('Open Project', on_click=open_project).mark('open-project-button')
 
-    with ui.column().classes('bg-gray-200').style('display: none') as settings_view:
+    with ui.column().classes('bg-[#d5d3c2]').style('display: none') as settings_view:
         settings_tab.render()
 
     with ui.column() as tabs_container:
@@ -191,9 +191,9 @@ def index() -> None:
 
         tabs.on_value_change(lambda _: on_tab_change())
         with ui.tab_panels(tabs, value=default_tab):
-            with ui.tab_panel(default_tab).classes('bg-gray-200'):
+            with ui.tab_panel(default_tab).classes('bg-[#d5d3c2]'):
                 pass
-            with ui.tab_panel(tab_tile).classes('bg-gray-200'):
+            with ui.tab_panel(tab_tile).classes('bg-[#d5d3c2]'):
                 tile_tab_refresh = tile_tab.render()
 
     if app_state.ready_to_operate:

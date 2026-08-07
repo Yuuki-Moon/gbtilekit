@@ -16,7 +16,7 @@ from logic.tile_files import (
 )
 
 DMG_GREEN = ('#9bbc0f', '#6e8a08', '#306230', '#0f380f')
-SELECTED_CLASSES = 'ring-2 ring-[#0f380f]'
+SELECTED_CLASSES = 'ring-2 ring-[#4e2a3b]'
 FIRST_COLOR = 0
 GRID_SIZE = 8
 
@@ -133,7 +133,7 @@ def render() -> Callable[[], None]:
         if not files:
             with gallery:
                 message = 'Create or open a project from the header' if folder is None else 'No tiles yet'
-                ui.label(message).classes('text-sm text-gray-500')
+                ui.label(message).classes('text-sm text-[#7b6b5a]')
             return
         with gallery:
             with ui.grid(columns=4).style('gap: 4px'):
@@ -146,7 +146,7 @@ def render() -> Callable[[], None]:
                     with ui.column().classes(classes).mark(marker) \
                             .on('click', lambda p=image_path: load_into_editor(p)):
                         image = ui.image(str(image_path)) \
-                            .classes('w-9 h-9 border border-[#306230] bg-white') \
+                            .classes('w-9 h-9 border border-[#4e2a3b] bg-white') \
                             .style('image-rendering: pixelated')
                         image.force_reload()
                         thumbnail_images[image_path] = image
@@ -157,20 +157,20 @@ def render() -> Callable[[], None]:
                 pass
 
     with ui.row(wrap=False).classes('w-full items-stretch'):
-        with ui.column().classes('flex-1 pr-4 border-r-2 border-[#306230]'):
+        with ui.column().classes('flex-1 pr-4 border-r-2 border-[#4e2a3b]'):
             with ui.row(wrap=False).classes('w-full gap-2'):
                 ui.button('New').classes('flex-1').on_click(new_tile)
                 ui.button('Delete').classes('flex-1').on_click(delete_tile)
             with ui.column().classes('w-full mt-4 gap-2 overflow-y-auto').style('max-height: 55vh') \
                     .mark('tiles-gallery') as gallery:
-                ui.label('Create or open a project from the header').classes('text-sm text-gray-500')
+                ui.label('Create or open a project from the header').classes('text-sm text-[#7b6b5a]')
         with ui.column():
             with ui.grid(columns=GRID_SIZE).style('gap: 0'):
                 for row in range(GRID_SIZE):
                     row_buttons = []
                     for col in range(GRID_SIZE):
                         button = ui.button().props('flat').classes(
-                            'w-9 h-9 p-0 rounded-none border border-[#0f380f]'
+                            'w-9 h-9 p-0 rounded-none border border-[#2e2e2c]'
                         ).mark(f'cell-{row}-{col}')
                         button.set_background_color(color_hex(board.pixels[row][col]))
                         button.on('mousedown', lambda e, r=row, c=col: paint_if_pressed(e, r, c))
@@ -181,7 +181,7 @@ def render() -> Callable[[], None]:
             with ui.row().classes('mt-4 w-[288px] justify-evenly'):
                 for i in range(len(DMG_GREEN)):
                     button = ui.button().props('flat').classes(
-                        'border border-[#306230] w-9 h-9 p-0 rounded-none'
+                        'border border-[#4e2a3b] w-9 h-9 p-0 rounded-none'
                     ).mark(f'color-{i}')
                     button.set_background_color(DMG_GREEN[i])
                     if i == selected_color_index:

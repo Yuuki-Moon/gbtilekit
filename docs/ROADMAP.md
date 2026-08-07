@@ -24,6 +24,8 @@ reserved in the codebase and in `AGENTS.md`:
 - **TileMap** — 2D grid of tile indices for background composition
 - **Sprite** — OBJ tile patterns
 - **Metasprite** — composed sprites made of multiple OBJ placements
+- **Accessibility** — font size and UI scaling option that increases all text
+  and widget sizes for readability
 
 ## Known issues
 
