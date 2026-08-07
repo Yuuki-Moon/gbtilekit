@@ -32,7 +32,7 @@ Opens a native desktop window (no browser needed).
 ## Test / lint / type check
 
 ```bash
-.venv/bin/pytest          # ~65 unit + UI tests, ~1.4s wall
+.venv/bin/pytest          # ~98 unit + UI tests, ~1.4s wall
 .venv/bin/ruff check .    # lint
 .venv/bin/pyright         # type check
 ```
@@ -42,5 +42,16 @@ All three must pass at every commit.
 ## Repository layout
 
 See `AGENTS.md` for the canonical vocabulary, current module map, and
-refactor plan. Future-feature reservations live in `docs/ROADMAP.md`
-(created in a later session).
+refactor plan. Future-feature reservations and known issues live in
+`docs/ROADMAP.md`.
+
+## Usage
+
+```bash
+.venv/bin/python main.py              # launch the native desktop app
+.venv/bin/python main.py --open-settings   # open the prefs folder and exit
+```
+
+Use the header bar to **New Project** or **Open Project**. Once a project is
+active, the **Tile** tab lets you paint 8×8 DMG tiles. Prefs (including
+"Remember last project" and "Local settings file") are on the gear tab.
