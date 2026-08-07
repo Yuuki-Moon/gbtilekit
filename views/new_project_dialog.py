@@ -66,7 +66,7 @@ def open_new_project_dialog(on_created: Callable[[Project, Tileset, Path], None]
                     import webview
                     result = await app.native.main_window.create_file_dialog(
                         dialog_type=webview.FileDialog.FOLDER,
-                        directory=location_input.value or None,
+                        directory=location_input.value or str(Path.home()),
                     )
                     if result:
                         location_input.value = result[0]
