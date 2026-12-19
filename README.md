@@ -12,6 +12,10 @@ a tool for drawing and organizing tiles, but I never had the time to finish it.
 editor works, but the planned export to GBDK's C source format was never built,
 and the tool hasn't been used in a finished game.
 
+![The tile editor, with a gallery of four tiles on the left and a heart tile open in the 8×8 painting grid](docs/screenshot.png)
+
+*The tile editor with sample tiles made for this screenshot.*
+
 ## What works
 
 - Create a project, or reopen one from its folder
@@ -95,9 +99,3 @@ decision log they worked from are in [`AGENTS.md`](AGENTS.md).
 
 [MIT](LICENSE). The bundled Pixelify Sans font has its own license, the
 [SIL Open Font License](assets/fonts/OFL.txt).
-
-## Screenshot
-
-![The tile editor, with a gallery of four tiles on the left and a heart tile open in the 8×8 painting grid](docs/screenshot.png)
-
-*The tile editor with sample tiles made for this screenshot.*
